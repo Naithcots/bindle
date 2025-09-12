@@ -3,12 +3,3 @@
   prefix: "d-";
   logs: true;
 }
-
-body {
-  height: 100vh;
-  height: 100dvh;
-}
-
-#root {
-  height: 100%;
-}

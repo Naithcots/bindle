@@ -1,14 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import ReactLogo from "../assets/react.svg";
 
-const SideNav = () => {
+const Sidenav = () => {
   return (
     <nav className="flex">
-      <div className="bg-base-300 border-base-100 rounded-box m-2 border p-3">
-        <HomeLink />
-        <div className="d-divider mt-1 mb-2" />
-        <div className="flex flex-col gap-y-3">
-          {[...Array(5)].map((_, index) => (
+      <div className="bg-base-300 border-base-100 md:rounded-box flex flex-col border p-2 md:m-2">
+        {/* <HomeLink /> */}
+        {/* <div className="d-divider mt-1 mb-2" /> */}
+        <div className="flex h-full flex-col gap-y-3 overflow-y-auto">
+          {[...Array(25)].map((_, index) => (
             <PlaceholderLink key={index} />
           ))}
         </div>
@@ -51,4 +51,4 @@ const PlaceholderLink = () => {
   );
 };
 
-export default SideNav;
+export default Sidenav;
