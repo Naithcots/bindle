@@ -3,7 +3,7 @@ import { HouseIcon, SearchIcon } from "lucide-react";
 
 export default function Aside() {
   return (
-    <aside className="flex">
+    <aside className="flex w-full grow">
       <div className="bg-base-300 text-base-content border-base-300 rounded-box flex w-full flex-col border p-2 md:my-2">
         <ul className="d-menu d-menu-lg w-full p-0 font-semibold">
           <li className="d-menu-item">
@@ -45,7 +45,7 @@ function DirectMessage() {
       </div>
       <div>
         <h3 className="font-semibold">Placeholder</h3>
-        <p className="line-clamp-1 text-sm whitespace-nowrap opacity-75">
+        <p className="line-clamp-1 text-sm break-all opacity-75">
           This is a placeholder message content.
         </p>
       </div>

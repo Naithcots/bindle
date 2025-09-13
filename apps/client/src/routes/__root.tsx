@@ -21,7 +21,7 @@ const RootLayout = () => (
             aria-label="close sidebar"
             className="d-drawer-overlay"
           ></label>
-          <div className="flex h-full w-1/2">
+          <div className="flex h-full w-4/5">
             <Sidenav />
             <Aside />
           </div>
