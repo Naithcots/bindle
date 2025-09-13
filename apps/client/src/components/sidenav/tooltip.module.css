@@ -1,0 +1,44 @@
+.tooltip {
+  padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  border: 1px solid var(--color-base-100);
+
+  position: absolute;
+
+  z-index: 9999;
+
+  transform: translateY(-50%) scale(0);
+  transition:
+    transform 0.1s,
+    display 0.1s allow-discrete,
+    overlay 0.1s allow-discrete;
+
+  background-color: var(--color-neutral);
+  color: var(--color-neutral-content);
+
+  font-weight: 600;
+}
+
+.tooltip::before {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--spacing) * -1);
+
+  width: calc(var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
+
+  transform: translateY(-50%) rotate(45deg);
+
+  content: "";
+  background-color: inherit;
+}
+
+.tooltip.visible {
+  display: block;
+  transform: translateY(-50%) scale(1);
+}
+
+@starting-style {
+  .tooltip {
+    transform: translateY(-50%) scale(0);
+  }
+}

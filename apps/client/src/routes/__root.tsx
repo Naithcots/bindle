@@ -2,7 +2,7 @@ import { createRootRoute, Outlet } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
 import Aside from "../components/aside";
 import Header from "../components/header";
-import Sidenav from "../components/sidenav";
+import Sidenav from "../components/sidenav/sidenav";
 
 const RootLayout = () => (
   <>
@@ -35,7 +35,6 @@ const RootLayout = () => (
         <Outlet />
       </div>
     </div>
-
     <TanStackRouterDevtools />
   </>
 );

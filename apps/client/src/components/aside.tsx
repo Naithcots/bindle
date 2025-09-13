@@ -3,8 +3,8 @@ import { HouseIcon, SearchIcon } from "lucide-react";
 
 export default function Aside() {
   return (
-    <aside className="flex w-full grow">
-      <div className="bg-base-300 text-base-content border-base-300 rounded-box flex w-full flex-col border p-2 md:my-2">
+    <aside className="flex grow md:grow-0">
+      <div className="bg-base-300 text-base-content rounded-box flex w-full flex-col p-2">
         <ul className="d-menu d-menu-lg w-full p-0 font-semibold">
           <li className="d-menu-item">
             <Link to="/">
@@ -24,7 +24,7 @@ export default function Aside() {
           <h2 className="mb-3 text-xs font-semibold uppercase opacity-75">
             direct messages
           </h2>
-          <div className="flex flex-col gap-y-2 overflow-y-auto px-2">
+          <div className="space-y-2 overflow-y-auto">
             {[...Array(25)].map((_, i) => (
               <DirectMessage key={i} />
             ))}
@@ -37,7 +37,7 @@ export default function Aside() {
 
 function DirectMessage() {
   return (
-    <article className="bg-base-100 rounded-box flex items-center gap-x-3 p-2 pr-3">
+    <article className="bg-base-100 border-base-200 rounded-box flex items-center gap-x-3 border p-2 pr-3">
       <div className="d-avatar d-avatar-placeholder">
         <div className="bg-accent text-accent-content h-10 w-10 rounded-full">
           <span>PL</span>
