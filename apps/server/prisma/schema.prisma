@@ -4,25 +4,95 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider          = "postgresql"
+  url               = env("DATABASE_URL")
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
+}
+
+model Post {
+  id        String   @id @default(nanoid())
+  title     String
+  content   String
+  published Boolean  @default(false)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: NoAction)
+  authorId  String
+  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  channelId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Conversation {
+  id           String    @id @default(nanoid())
+  name         String?
+  messages     Message[]
+  participants User[]    @relation("ConversationParticipants")
+  owner        User?     @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  ownerId      String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Message {
+  id        String   @id @default(nanoid())
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  authorId  String
+
+  channel   Channel? @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  channelId String?
+
+  conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String?
+}
+
+model Channel {
+  id          String    @id @default(nanoid())
+  name        String
+  description String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  server      Server    @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  serverId    String
+  messages    Message[]
+  posts       Post[]
+}
+
+model Server {
+  id          String    @id @default(nanoid())
+  name        String
+  description String    @default("")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  owner       User      @relation(name: "ServerOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  ownerId     String
+  members     User[]
+  channels    Channel[]
 }
 
 model Profile {
   id        String  @id @default(nanoid())
-  bio       String?
+  nickname  String
+  bio       String  @default("")
   avatarUrl String?
   userId    String  @unique
   user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
-  id        String   @id @default(nanoid())
-  email     String   @unique
-  username  String
-  password  String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  profile   Profile?
+  id                 String         @id @default(nanoid())
+  email              String         @unique
+  verified           Boolean        @default(false)
+  password           String
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+  profile            Profile?
+  memberOf           Server[]
+  serversOwner       Server[]       @relation(name: "ServerOwner")
+  conversationsOwner Conversation[]
+  posts              Post[]
+  messages           Message[]
+  conversations      Conversation[] @relation("ConversationParticipants")
 }
