@@ -10,53 +10,74 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AboutRouteImport } from './routes/about'
-import { Route as IndexRouteImport } from './routes/index'
-import { Route as ServerIdChannelIdRouteImport } from './routes/$serverId.$channelId'
+import { Route as AuthRouteImport } from './routes/_auth'
+import { Route as AccountRouteRouteImport } from './routes/account/route'
+import { Route as AuthIndexRouteImport } from './routes/_auth.index'
+import { Route as AccountForgotPasswordRouteImport } from './routes/account.forgot-password'
 
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AuthRoute = AuthRouteImport.update({
+  id: '/_auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ServerIdChannelIdRoute = ServerIdChannelIdRouteImport.update({
-  id: '/$serverId/$channelId',
-  path: '/$serverId/$channelId',
+const AccountRouteRoute = AccountRouteRouteImport.update({
+  id: '/account',
+  path: '/account',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthIndexRoute = AuthIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthRoute,
+} as any)
+const AccountForgotPasswordRoute = AccountForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => AccountRouteRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/$serverId/$channelId': typeof ServerIdChannelIdRoute
+  '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/': typeof AuthIndexRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
   '/about': typeof AboutRoute
-  '/$serverId/$channelId': typeof ServerIdChannelIdRoute
+  '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/': typeof AuthIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
+  '/account': typeof AccountRouteRouteWithChildren
+  '/_auth': typeof AuthRouteWithChildren
   '/about': typeof AboutRoute
-  '/$serverId/$channelId': typeof ServerIdChannelIdRoute
+  '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/_auth/': typeof AuthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/$serverId/$channelId'
+  fullPaths: '/account' | '/about' | '/account/forgot-password' | '/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/$serverId/$channelId'
-  id: '__root__' | '/' | '/about' | '/$serverId/$channelId'
+  to: '/account' | '/about' | '/account/forgot-password' | '/'
+  id:
+    | '__root__'
+    | '/account'
+    | '/_auth'
+    | '/about'
+    | '/account/forgot-password'
+    | '/_auth/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
+  AccountRouteRoute: typeof AccountRouteRouteWithChildren
+  AuthRoute: typeof AuthRouteWithChildren
   AboutRoute: typeof AboutRoute
-  ServerIdChannelIdRoute: typeof ServerIdChannelIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -68,27 +89,63 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/_auth': {
+      id: '/_auth'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$serverId/$channelId': {
-      id: '/$serverId/$channelId'
-      path: '/$serverId/$channelId'
-      fullPath: '/$serverId/$channelId'
-      preLoaderRoute: typeof ServerIdChannelIdRouteImport
+    '/account': {
+      id: '/account'
+      path: '/account'
+      fullPath: '/account'
+      preLoaderRoute: typeof AccountRouteRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_auth/': {
+      id: '/_auth/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof AuthIndexRouteImport
+      parentRoute: typeof AuthRoute
+    }
+    '/account/forgot-password': {
+      id: '/account/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/account/forgot-password'
+      preLoaderRoute: typeof AccountForgotPasswordRouteImport
+      parentRoute: typeof AccountRouteRoute
     }
   }
 }
 
+interface AccountRouteRouteChildren {
+  AccountForgotPasswordRoute: typeof AccountForgotPasswordRoute
+}
+
+const AccountRouteRouteChildren: AccountRouteRouteChildren = {
+  AccountForgotPasswordRoute: AccountForgotPasswordRoute,
+}
+
+const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
+  AccountRouteRouteChildren,
+)
+
+interface AuthRouteChildren {
+  AuthIndexRoute: typeof AuthIndexRoute
+}
+
+const AuthRouteChildren: AuthRouteChildren = {
+  AuthIndexRoute: AuthIndexRoute,
+}
+
+const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
+  AccountRouteRoute: AccountRouteRouteWithChildren,
+  AuthRoute: AuthRouteWithChildren,
   AboutRoute: AboutRoute,
-  ServerIdChannelIdRoute: ServerIdChannelIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

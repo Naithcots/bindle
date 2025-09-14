@@ -5,7 +5,7 @@ import type { AppRouter } from "../../server/src/router";
 
 export const queryClient = new QueryClient();
 
-const trpcClient = createTRPCClient<AppRouter>({
+export const trpc = createTRPCClient<AppRouter>({
   links: [
     loggerLink({
       enabled: (opts) =>
@@ -14,11 +14,17 @@ const trpcClient = createTRPCClient<AppRouter>({
     }),
     httpBatchLink({
       url: import.meta.env.VITE_API_TRPC_URL,
+      headers: () => {
+        const token = localStorage.getItem("token");
+        return {
+          Authorization: token ? `Bearer ${token}` : "",
+        };
+      },
     }),
   ],
 });
 
-export const trpc = createTRPCOptionsProxy({
-  client: trpcClient,
+export const trpcQuery = createTRPCOptionsProxy({
+  client: trpc,
   queryClient,
 });

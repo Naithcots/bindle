@@ -626,6 +626,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@fastify/cors@npm:^11.1.0":
+  version: 11.1.0
+  resolution: "@fastify/cors@npm:11.1.0"
+  dependencies:
+    fastify-plugin: "npm:^5.0.0"
+    toad-cache: "npm:^3.7.0"
+  checksum: 10c0/3e6051c94a6e35fc7029ab9b31f3baed3e370072605a18a53d7d2e28975a74480d522f049b3f23229881ea483b4146ffe3cd3e90894c9c12ae09eaba6250dfc6
+  languageName: node
+  linkType: hard
+
 "@fastify/error@npm:^4.0.0, @fastify/error@npm:^4.2.0":
   version: 4.2.0
   resolution: "@fastify/error@npm:4.2.0"
@@ -1407,6 +1417,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/form-core@npm:1.20.0":
+  version: 1.20.0
+  resolution: "@tanstack/form-core@npm:1.20.0"
+  dependencies:
+    "@tanstack/store": "npm:^0.7.4"
+  checksum: 10c0/2cdd25098852faa20ec9ccdcac946bf777738318e3b9e7fe43ee08b30397b2d65bb02a203ecac307de7023762d84b31ab96f13bb6ce1bcb0999bc48a6f65c7c4
+  languageName: node
+  linkType: hard
+
 "@tanstack/history@npm:1.131.2":
   version: 1.131.2
   resolution: "@tanstack/history@npm:1.131.2"
@@ -1418,6 +1437,24 @@ __metadata:
   version: 5.87.4
   resolution: "@tanstack/query-core@npm:5.87.4"
   checksum: 10c0/00898c96d199ba8f0cd2004b76da8e5e3355b97473a6c16dd13de65f5063c4f2abfae64e9f32fc395557c2f446af09e1646a82f62992256fdda6062c9399c2a3
+  languageName: node
+  linkType: hard
+
+"@tanstack/react-form@npm:^1.20.0":
+  version: 1.20.0
+  resolution: "@tanstack/react-form@npm:1.20.0"
+  dependencies:
+    "@tanstack/form-core": "npm:1.20.0"
+    "@tanstack/react-store": "npm:^0.7.4"
+    decode-formdata: "npm:^0.9.0"
+    devalue: "npm:^5.3.2"
+  peerDependencies:
+    "@tanstack/react-start": ^1.130.10
+    react: ^17.0.0 || ^18.0.0 || ^19.0.0
+  peerDependenciesMeta:
+    "@tanstack/react-start":
+      optional: true
+  checksum: 10c0/0b802eba5e96d88fba9f4de51c062926f33e4513a3f18a78252f99edd40f01132fb2d7c15b8960abb06c7a4bc1cb64a89243115847222222f69eb3434d4b3128
   languageName: node
   linkType: hard
 
@@ -1462,7 +1499,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/react-store@npm:^0.7.0":
+"@tanstack/react-store@npm:^0.7.0, @tanstack/react-store@npm:^0.7.4":
   version: 0.7.5
   resolution: "@tanstack/react-store@npm:0.7.5"
   dependencies:
@@ -1578,7 +1615,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tanstack/store@npm:0.7.5, @tanstack/store@npm:^0.7.0":
+"@tanstack/store@npm:0.7.5, @tanstack/store@npm:^0.7.0, @tanstack/store@npm:^0.7.4":
   version: 0.7.5
   resolution: "@tanstack/store@npm:0.7.5"
   checksum: 10c0/69a83ce95db823d98e9949e6632781e819b7b01f9846f3c80a0ab4a318d974eee625ae7cab90ffeb02447c8e7108db2e7f78a82276a1b7dc3e40fac30ebf4917
@@ -1672,6 +1709,13 @@ __metadata:
   dependencies:
     csstype: "npm:^3.0.2"
   checksum: 10c0/e35912b43da0caaab5252444bab87a31ca22950cde2822b3b3dc32e39c2d42dad1a4cf7b5dde9783aa2d007f0b2cba6ab9563fc6d2dbcaaa833b35178118767c
+  languageName: node
+  linkType: hard
+
+"@types/validator@npm:^13":
+  version: 13.15.3
+  resolution: "@types/validator@npm:13.15.3"
+  checksum: 10c0/ee1f6266724595b715a01a4f9a2fd601b292906625dbb088ee60b43b3f47cbe371a09a793f2456ef7f6a35d53c9b208897a3d1dfdc4ad1a006ff3707d82f3e22
   languageName: node
   linkType: hard
 
@@ -2012,6 +2056,15 @@ __metadata:
   languageName: node
   linkType: hard
 
+"bcryptjs@npm:^3.0.2":
+  version: 3.0.2
+  resolution: "bcryptjs@npm:3.0.2"
+  bin:
+    bcrypt: bin/bcrypt
+  checksum: 10c0/a0923cac99f83e913f8f4e4f42df6a27c6593b24d509900331d1280c4050b1544e602a0ac67b43f7bb5c969991c3ed77fd72f19b7dc873be8ee794da3d925c7e
+  languageName: node
+  linkType: hard
+
 "binary-extensions@npm:^2.0.0":
   version: 2.3.0
   resolution: "binary-extensions@npm:2.3.0"
@@ -2197,6 +2250,7 @@ __metadata:
     "@eslint/js": "npm:^9.33.0"
     "@tailwindcss/vite": "npm:^4.1.13"
     "@tanstack/eslint-plugin-router": "npm:^1.131.2"
+    "@tanstack/react-form": "npm:^1.20.0"
     "@tanstack/react-query": "npm:^5.87.4"
     "@tanstack/react-router": "npm:^1.131.36"
     "@tanstack/react-router-devtools": "npm:^1.131.36"
@@ -2220,6 +2274,7 @@ __metadata:
     typescript: "npm:~5.8.3"
     typescript-eslint: "npm:^8.39.1"
     vite: "npm:^7.1.2"
+    zod: "npm:^4.1.8"
   languageName: unknown
   linkType: soft
 
@@ -2325,6 +2380,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"decode-formdata@npm:^0.9.0":
+  version: 0.9.0
+  resolution: "decode-formdata@npm:0.9.0"
+  checksum: 10c0/8db0a57a14d4d98d4951fbdb7def91c5a5342f75b5274523e7ac56f6d9b39bb4e8f5ec616eb4fc0b501ef717084a86e63e450722a3a865313558977716c074a0
+  languageName: node
+  linkType: hard
+
 "deep-is@npm:^0.1.3":
   version: 0.1.4
   resolution: "deep-is@npm:0.1.4"
@@ -2364,6 +2426,13 @@ __metadata:
   version: 2.0.4
   resolution: "detect-libc@npm:2.0.4"
   checksum: 10c0/c15541f836eba4b1f521e4eecc28eefefdbc10a94d3b8cb4c507689f332cc111babb95deda66f2de050b22122113189986d5190be97d51b5a2b23b938415e67c
+  languageName: node
+  linkType: hard
+
+"devalue@npm:^5.3.2":
+  version: 5.3.2
+  resolution: "devalue@npm:5.3.2"
+  checksum: 10c0/2dab403779233224285afe4b30eaded038df10cb89b8f2c1e41dd855a8e6b634aa24175b87f64df665204bb9a6a6e7758d172682719b9c5cf3cef336ff9fa507
   languageName: node
   linkType: hard
 
@@ -4471,15 +4540,19 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "server@workspace:apps/server"
   dependencies:
+    "@fastify/cors": "npm:^11.1.0"
     "@fastify/jwt": "npm:^10.0.0"
     "@fastify/websocket": "npm:^11.2.0"
     "@prisma/client": "npm:6.16.1"
     "@trpc/server": "npm:^11.5.1"
     "@types/node": "npm:^24.3.1"
+    "@types/validator": "npm:^13"
+    bcryptjs: "npm:^3.0.2"
     fastify: "npm:^5.6.0"
     prisma: "npm:^6.16.1"
     tsx: "npm:^4.20.5"
     typescript: "npm:^5.9.2"
+    validator: "npm:^13.15.15"
     zod: "npm:^4.1.5"
   languageName: unknown
   linkType: soft
@@ -5011,6 +5084,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"validator@npm:^13.15.15":
+  version: 13.15.15
+  resolution: "validator@npm:13.15.15"
+  checksum: 10c0/f5349d1fbb9cc36f9f6c5dab1880764ddad1d0d2b084e2a71e5964f7de1635d20e406611559df9a3db24828ce775cbee5e3b6dd52f0d555a61939ed7ea5990bd
+  languageName: node
+  linkType: hard
+
 "vite@npm:^7.1.2":
   version: 7.1.5
   resolution: "vite@npm:7.1.5"
@@ -5192,5 +5272,12 @@ __metadata:
   version: 4.1.5
   resolution: "zod@npm:4.1.5"
   checksum: 10c0/7826fb931bc71d4d0fff2fbb72f1a1cf30a6672cf9dbe6933a216bbb60242ef1c3bdfbcd3c5b27e806235a35efaad7a4a9897ff4d3621452f9ea278bce6fd42a
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.1.8":
+  version: 4.1.8
+  resolution: "zod@npm:4.1.8"
+  checksum: 10c0/5eae39da09d7bd0564a30dfd2348811e4e2e7dd15955d8f3444f8e196f35e5422b1482eda234b722fafb0738f4a8b718adb042b860936bfdd2cc19cdbdac8a9a
   languageName: node
   linkType: hard

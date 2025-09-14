@@ -10,15 +10,19 @@
     "format": "prettier --write ."
   },
   "dependencies": {
+    "@fastify/cors": "^11.1.0",
     "@fastify/jwt": "^10.0.0",
     "@fastify/websocket": "^11.2.0",
     "@prisma/client": "6.16.1",
     "@trpc/server": "^11.5.1",
+    "bcryptjs": "^3.0.2",
     "fastify": "^5.6.0",
+    "validator": "^13.15.15",
     "zod": "^4.1.5"
   },
   "devDependencies": {
     "@types/node": "^24.3.1",
+    "@types/validator": "^13",
     "prisma": "^6.16.1",
     "tsx": "^4.20.5",
     "typescript": "^5.9.2"

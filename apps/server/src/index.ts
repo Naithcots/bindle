@@ -1,3 +1,4 @@
+import cors from "@fastify/cors";
 import fastifyJwt from "@fastify/jwt";
 import ws from "@fastify/websocket";
 import {
@@ -9,8 +10,13 @@ import prisma from "./lib/prisma";
 import { appRouter, type AppRouter } from "./router";
 import { createContext } from "./trpc";
 
-const server = fastify({ logger: true });
+const server = fastify({ maxParamLength: 5000, logger: true });
 
+server.register(cors);
+server.register(ws);
+server.register(fastifyJwt, {
+  secret: process.env.JWT_SECRET!,
+});
 server.register(fastifyTRPCPlugin, {
   prefix: "/trpc",
   useWSS: true,
@@ -19,11 +25,6 @@ server.register(fastifyTRPCPlugin, {
     createContext,
   },
 } satisfies FastifyTRPCPluginOptions<AppRouter>);
-
-server.register(ws);
-server.register(fastifyJwt, {
-  secret: process.env.JWT_SECRET!,
-});
 
 (async () => {
   try {

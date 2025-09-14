@@ -1,8 +1,16 @@
-import { createRootRoute, Outlet } from "@tanstack/react-router";
+import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
+import type { queryClient, trpcQuery } from "../../lib/trpc";
 import Aside from "../components/aside";
 import Header from "../components/header";
 import Sidenav from "../components/sidenav/sidenav";
+import type { AuthContext } from "../providers/auth/auth-context";
+
+interface RootContext {
+  trpc: typeof trpcQuery;
+  queryClient: typeof queryClient;
+  auth: AuthContext;
+}
 
 const RootLayout = () => (
   <>
@@ -38,4 +46,6 @@ const RootLayout = () => (
     <TanStackRouterDevtools />
   </>
 );
-export const Route = createRootRoute({ component: RootLayout });
+export const Route = createRootRouteWithContext<RootContext>()({
+  component: RootLayout,
+});
