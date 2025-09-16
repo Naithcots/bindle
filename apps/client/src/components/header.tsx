@@ -1,4 +1,9 @@
+import { LogOutIcon } from "lucide-react";
+import { useAuth } from "../providers/auth/auth-context";
+
 export default function Header() {
+  const { signOut } = useAuth();
+
   return (
     <header className="d-navbar bg-base-200 justify-between shadow-sm">
       <div>
@@ -21,6 +26,12 @@ export default function Header() {
             ></path>
           </svg>
         </label>
+      </div>
+      <div>
+        <button onClick={signOut} className="d-btn d-btn-square d-btn-error">
+          <span className="sr-only">Sign out</span>
+          <LogOutIcon />
+        </button>
       </div>
     </header>
   );

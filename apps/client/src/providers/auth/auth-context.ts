@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-type AuthUser = {
+export type AuthUser = {
   email: string;
   id: string;
   profile: {

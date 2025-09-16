@@ -99,4 +99,10 @@ export const authRouter = router({
       serverCount: _count.memberOf,
     };
   }),
+  servers: protectedProcedure.query(async ({ ctx: { user, prisma } }) => {
+    const servers = await prisma.server.findMany({
+      where: { members: { some: { id: user.id } } },
+    });
+    return servers;
+  }),
 });

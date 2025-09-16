@@ -13,7 +13,10 @@ import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthRouteImport } from './routes/_auth'
 import { Route as AccountRouteRouteImport } from './routes/account/route'
 import { Route as AuthIndexRouteImport } from './routes/_auth.index'
+import { Route as ActionsServersRouteImport } from './routes/actions/servers'
+import { Route as ActionsFriendsRouteImport } from './routes/actions/friends'
 import { Route as AccountForgotPasswordRouteImport } from './routes/account.forgot-password'
+import { Route as AuthServersServerIdRouteImport } from './routes/_auth.servers.$serverId'
 
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
@@ -34,23 +37,44 @@ const AuthIndexRoute = AuthIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthRoute,
 } as any)
+const ActionsServersRoute = ActionsServersRouteImport.update({
+  id: '/actions/servers',
+  path: '/actions/servers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ActionsFriendsRoute = ActionsFriendsRouteImport.update({
+  id: '/actions/friends',
+  path: '/actions/friends',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountForgotPasswordRoute = AccountForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
   getParentRoute: () => AccountRouteRoute,
+} as any)
+const AuthServersServerIdRoute = AuthServersServerIdRouteImport.update({
+  id: '/servers/$serverId',
+  path: '/servers/$serverId',
+  getParentRoute: () => AuthRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/account': typeof AccountRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/actions/friends': typeof ActionsFriendsRoute
+  '/actions/servers': typeof ActionsServersRoute
   '/': typeof AuthIndexRoute
+  '/servers/$serverId': typeof AuthServersServerIdRoute
 }
 export interface FileRoutesByTo {
   '/account': typeof AccountRouteRouteWithChildren
   '/about': typeof AboutRoute
   '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/actions/friends': typeof ActionsFriendsRoute
+  '/actions/servers': typeof ActionsServersRoute
   '/': typeof AuthIndexRoute
+  '/servers/$serverId': typeof AuthServersServerIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -58,26 +82,48 @@ export interface FileRoutesById {
   '/_auth': typeof AuthRouteWithChildren
   '/about': typeof AboutRoute
   '/account/forgot-password': typeof AccountForgotPasswordRoute
+  '/actions/friends': typeof ActionsFriendsRoute
+  '/actions/servers': typeof ActionsServersRoute
   '/_auth/': typeof AuthIndexRoute
+  '/_auth/servers/$serverId': typeof AuthServersServerIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/account' | '/about' | '/account/forgot-password' | '/'
+  fullPaths:
+    | '/account'
+    | '/about'
+    | '/account/forgot-password'
+    | '/actions/friends'
+    | '/actions/servers'
+    | '/'
+    | '/servers/$serverId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/account' | '/about' | '/account/forgot-password' | '/'
+  to:
+    | '/account'
+    | '/about'
+    | '/account/forgot-password'
+    | '/actions/friends'
+    | '/actions/servers'
+    | '/'
+    | '/servers/$serverId'
   id:
     | '__root__'
     | '/account'
     | '/_auth'
     | '/about'
     | '/account/forgot-password'
+    | '/actions/friends'
+    | '/actions/servers'
     | '/_auth/'
+    | '/_auth/servers/$serverId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AccountRouteRoute: typeof AccountRouteRouteWithChildren
   AuthRoute: typeof AuthRouteWithChildren
   AboutRoute: typeof AboutRoute
+  ActionsFriendsRoute: typeof ActionsFriendsRoute
+  ActionsServersRoute: typeof ActionsServersRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -110,12 +156,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthIndexRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/actions/servers': {
+      id: '/actions/servers'
+      path: '/actions/servers'
+      fullPath: '/actions/servers'
+      preLoaderRoute: typeof ActionsServersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/actions/friends': {
+      id: '/actions/friends'
+      path: '/actions/friends'
+      fullPath: '/actions/friends'
+      preLoaderRoute: typeof ActionsFriendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account/forgot-password': {
       id: '/account/forgot-password'
       path: '/forgot-password'
       fullPath: '/account/forgot-password'
       preLoaderRoute: typeof AccountForgotPasswordRouteImport
       parentRoute: typeof AccountRouteRoute
+    }
+    '/_auth/servers/$serverId': {
+      id: '/_auth/servers/$serverId'
+      path: '/servers/$serverId'
+      fullPath: '/servers/$serverId'
+      preLoaderRoute: typeof AuthServersServerIdRouteImport
+      parentRoute: typeof AuthRoute
     }
   }
 }
@@ -134,10 +201,12 @@ const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
 
 interface AuthRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
+  AuthServersServerIdRoute: typeof AuthServersServerIdRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
+  AuthServersServerIdRoute: AuthServersServerIdRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)
@@ -146,6 +215,8 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRouteRoute: AccountRouteRouteWithChildren,
   AuthRoute: AuthRouteWithChildren,
   AboutRoute: AboutRoute,
+  ActionsFriendsRoute: ActionsFriendsRoute,
+  ActionsServersRoute: ActionsServersRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
