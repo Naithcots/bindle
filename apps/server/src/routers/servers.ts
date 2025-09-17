@@ -12,6 +12,7 @@ export const serversRouter = router({
     .query(async ({ input, ctx: { user, prisma } }) => {
       const server = await prisma.server.findUnique({
         where: { id: input, members: { some: { id: user.id } } },
+        include: { channels: true },
       });
       if (!server) {
         throw new TRPCError({

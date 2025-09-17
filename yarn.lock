@@ -1440,6 +1440,13 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@tanstack/query-devtools@npm:5.87.3":
+  version: 5.87.3
+  resolution: "@tanstack/query-devtools@npm:5.87.3"
+  checksum: 10c0/2e2e22e3866cd1cae5fa63362dd745965a6a73cc74397eb5ad44eb6e3066061776f7fe01b49e61a95117213e65f7d0d14aa6c55a665dda79b7a8c7c7aa2c56f5
+  languageName: node
+  linkType: hard
+
 "@tanstack/react-form@npm:^1.20.0":
   version: 1.20.0
   resolution: "@tanstack/react-form@npm:1.20.0"
@@ -1455,6 +1462,18 @@ __metadata:
     "@tanstack/react-start":
       optional: true
   checksum: 10c0/0b802eba5e96d88fba9f4de51c062926f33e4513a3f18a78252f99edd40f01132fb2d7c15b8960abb06c7a4bc1cb64a89243115847222222f69eb3434d4b3128
+  languageName: node
+  linkType: hard
+
+"@tanstack/react-query-devtools@npm:^5.89.0":
+  version: 5.89.0
+  resolution: "@tanstack/react-query-devtools@npm:5.89.0"
+  dependencies:
+    "@tanstack/query-devtools": "npm:5.87.3"
+  peerDependencies:
+    "@tanstack/react-query": ^5.89.0
+    react: ^18 || ^19
+  checksum: 10c0/49628feb48be07eea79441b2eae8b190149d5f7bc60d0ea86091a2e229993630868fdf91e116266a68d60954e594d70109bf2e0a44b7cc3ded661c44aabf0226
   languageName: node
   linkType: hard
 
@@ -2252,6 +2271,7 @@ __metadata:
     "@tanstack/eslint-plugin-router": "npm:^1.131.2"
     "@tanstack/react-form": "npm:^1.20.0"
     "@tanstack/react-query": "npm:^5.87.4"
+    "@tanstack/react-query-devtools": "npm:^5.89.0"
     "@tanstack/react-router": "npm:^1.131.36"
     "@tanstack/react-router-devtools": "npm:^1.131.36"
     "@tanstack/router-plugin": "npm:^1.131.36"

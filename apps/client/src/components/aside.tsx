@@ -9,8 +9,8 @@ export default function Aside() {
   const mode = serverId ? "server" : "root";
 
   return (
-    <aside className="flex grow md:grow-0">
-      <div className="bg-base-300 text-base-content rounded-box flex w-full flex-col p-2">
+    <aside className="flex grow md:min-w-56 md:grow-0">
+      <div className="bg-base-300 text-base-content flex w-full flex-col p-3">
         {mode === "root" ? (
           <RootHeader />
         ) : (
@@ -53,7 +53,7 @@ function ServerHeader({ serverId }: { serverId: string }) {
 
   return (
     <div>
-      <h2>{data?.name}</h2>
+      <h2 className="text-xl font-semibold">{data?.name}</h2>
     </div>
   );
 }
@@ -82,13 +82,16 @@ function ServerContent({ serverId }: { serverId: string }) {
         channels
       </h2>
       <div className="space-y-2 overflow-y-auto">
-        {data?.map((channel) => (
-          <div
-            key={channel.id}
-            className="hover:bg-base-200 cursor-pointer rounded px-2 py-1"
+        {data?.map(({ id, name }) => (
+          <Link
+            to="/servers/$serverId/channels/$channelId"
+            activeProps={{ className: "bg-primary text-primary-content" }}
+            params={{ serverId, channelId: id }}
+            key={id}
+            className="bg-base-100 rounded-box block cursor-pointer px-3 py-2 font-semibold"
           >
-            # {channel.name}
-          </div>
+            # {name}
+          </Link>
         ))}
       </div>
     </>

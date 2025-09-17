@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { trpc, trpcQuery } from "../../lib/trpc";
 
 export const Route = createFileRoute("/_auth/servers/$serverId")({
@@ -21,9 +21,13 @@ function RouteComponent() {
   const { serverId } = Route.useParams();
   const { data } = useQuery(trpcQuery.servers.get.queryOptions(serverId));
   return (
-    <main>
-      <h2 className="mb-3 text-2xl font-bold">{data?.name}</h2>
-      <p>Server ID: {data?.id}</p>
-    </main>
+    <div className="flex h-full flex-col">
+      <article className="bg-base-200 border-b-base-100 border-b p-3">
+        <h3 className="text-lg font-bold">
+          {data?.name} <span className="font-normal">({data?.id})</span>
+        </h3>
+      </article>
+      <Outlet />
+    </div>
   );
 }

@@ -10,7 +10,7 @@ const Sidenav = () => {
 
   return (
     <nav className="flex">
-      <div className="bg-base-300 md:rounded-box flex flex-col p-2">
+      <div className="bg-base-300 flex flex-col p-2">
         <HomeLink />
         <div className="d-divider mt-1 mb-2" />
         <div
@@ -19,9 +19,6 @@ const Sidenav = () => {
           {data?.map(({ id, name }) => (
             <ServerLink serverId={id} serverName={name} key={id} />
           ))}
-          {/* {[...Array(25)].map((_, index) => (
-            <PlaceholderLink key={index} />
-          ))} */}
         </div>
       </div>
     </nav>
@@ -63,19 +60,5 @@ const ServerLink = ({
     </Tooltip>
   );
 };
-
-// const PlaceholderLink = () => {
-//   return (
-//     <Tooltip text="Placeholder">
-//       <Link to="/">
-//         <div className="d-avatar d-avatar-placeholder">
-//           <div className="bg-secondary text-secondary-content h-12 w-12 rounded-full p-2">
-//             <span className="text-xl">PL</span>
-//           </div>
-//         </div>
-//       </Link>
-//     </Tooltip>
-//   );
-// };
 
 export default Sidenav;

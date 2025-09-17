@@ -17,6 +17,10 @@ import { Route as ActionsServersRouteImport } from './routes/actions/servers'
 import { Route as ActionsFriendsRouteImport } from './routes/actions/friends'
 import { Route as AccountForgotPasswordRouteImport } from './routes/account.forgot-password'
 import { Route as AuthServersServerIdRouteImport } from './routes/_auth.servers.$serverId'
+import { Route as AuthServersServerIdIndexRouteImport } from './routes/_auth.servers.$serverId.index'
+import { Route as AuthServersServerIdChannelsChannelIdRouteImport } from './routes/_auth.servers.$serverId.channels.$channelId'
+import { Route as AuthServersServerIdChannelsChannelIdChatRouteImport } from './routes/_auth.servers.$serverId.channels.$channelId.chat'
+import { Route as AuthServersServerIdChannelsChannelIdChatIndexRouteImport } from './routes/_auth.servers.$serverId.channels.$channelId.chat.index'
 
 const AboutRoute = AboutRouteImport.update({
   id: '/about',
@@ -57,6 +61,30 @@ const AuthServersServerIdRoute = AuthServersServerIdRouteImport.update({
   path: '/servers/$serverId',
   getParentRoute: () => AuthRoute,
 } as any)
+const AuthServersServerIdIndexRoute =
+  AuthServersServerIdIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthServersServerIdRoute,
+  } as any)
+const AuthServersServerIdChannelsChannelIdRoute =
+  AuthServersServerIdChannelsChannelIdRouteImport.update({
+    id: '/channels/$channelId',
+    path: '/channels/$channelId',
+    getParentRoute: () => AuthServersServerIdRoute,
+  } as any)
+const AuthServersServerIdChannelsChannelIdChatRoute =
+  AuthServersServerIdChannelsChannelIdChatRouteImport.update({
+    id: '/chat',
+    path: '/chat',
+    getParentRoute: () => AuthServersServerIdChannelsChannelIdRoute,
+  } as any)
+const AuthServersServerIdChannelsChannelIdChatIndexRoute =
+  AuthServersServerIdChannelsChannelIdChatIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthServersServerIdChannelsChannelIdChatRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/account': typeof AccountRouteRouteWithChildren
@@ -65,7 +93,11 @@ export interface FileRoutesByFullPath {
   '/actions/friends': typeof ActionsFriendsRoute
   '/actions/servers': typeof ActionsServersRoute
   '/': typeof AuthIndexRoute
-  '/servers/$serverId': typeof AuthServersServerIdRoute
+  '/servers/$serverId': typeof AuthServersServerIdRouteWithChildren
+  '/servers/$serverId/': typeof AuthServersServerIdIndexRoute
+  '/servers/$serverId/channels/$channelId': typeof AuthServersServerIdChannelsChannelIdRouteWithChildren
+  '/servers/$serverId/channels/$channelId/chat': typeof AuthServersServerIdChannelsChannelIdChatRouteWithChildren
+  '/servers/$serverId/channels/$channelId/chat/': typeof AuthServersServerIdChannelsChannelIdChatIndexRoute
 }
 export interface FileRoutesByTo {
   '/account': typeof AccountRouteRouteWithChildren
@@ -74,7 +106,9 @@ export interface FileRoutesByTo {
   '/actions/friends': typeof ActionsFriendsRoute
   '/actions/servers': typeof ActionsServersRoute
   '/': typeof AuthIndexRoute
-  '/servers/$serverId': typeof AuthServersServerIdRoute
+  '/servers/$serverId': typeof AuthServersServerIdIndexRoute
+  '/servers/$serverId/channels/$channelId': typeof AuthServersServerIdChannelsChannelIdRouteWithChildren
+  '/servers/$serverId/channels/$channelId/chat': typeof AuthServersServerIdChannelsChannelIdChatIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -85,7 +119,11 @@ export interface FileRoutesById {
   '/actions/friends': typeof ActionsFriendsRoute
   '/actions/servers': typeof ActionsServersRoute
   '/_auth/': typeof AuthIndexRoute
-  '/_auth/servers/$serverId': typeof AuthServersServerIdRoute
+  '/_auth/servers/$serverId': typeof AuthServersServerIdRouteWithChildren
+  '/_auth/servers/$serverId/': typeof AuthServersServerIdIndexRoute
+  '/_auth/servers/$serverId/channels/$channelId': typeof AuthServersServerIdChannelsChannelIdRouteWithChildren
+  '/_auth/servers/$serverId/channels/$channelId/chat': typeof AuthServersServerIdChannelsChannelIdChatRouteWithChildren
+  '/_auth/servers/$serverId/channels/$channelId/chat/': typeof AuthServersServerIdChannelsChannelIdChatIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -97,6 +135,10 @@ export interface FileRouteTypes {
     | '/actions/servers'
     | '/'
     | '/servers/$serverId'
+    | '/servers/$serverId/'
+    | '/servers/$serverId/channels/$channelId'
+    | '/servers/$serverId/channels/$channelId/chat'
+    | '/servers/$serverId/channels/$channelId/chat/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/account'
@@ -106,6 +148,8 @@ export interface FileRouteTypes {
     | '/actions/servers'
     | '/'
     | '/servers/$serverId'
+    | '/servers/$serverId/channels/$channelId'
+    | '/servers/$serverId/channels/$channelId/chat'
   id:
     | '__root__'
     | '/account'
@@ -116,6 +160,10 @@ export interface FileRouteTypes {
     | '/actions/servers'
     | '/_auth/'
     | '/_auth/servers/$serverId'
+    | '/_auth/servers/$serverId/'
+    | '/_auth/servers/$serverId/channels/$channelId'
+    | '/_auth/servers/$serverId/channels/$channelId/chat'
+    | '/_auth/servers/$serverId/channels/$channelId/chat/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -184,6 +232,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthServersServerIdRouteImport
       parentRoute: typeof AuthRoute
     }
+    '/_auth/servers/$serverId/': {
+      id: '/_auth/servers/$serverId/'
+      path: '/'
+      fullPath: '/servers/$serverId/'
+      preLoaderRoute: typeof AuthServersServerIdIndexRouteImport
+      parentRoute: typeof AuthServersServerIdRoute
+    }
+    '/_auth/servers/$serverId/channels/$channelId': {
+      id: '/_auth/servers/$serverId/channels/$channelId'
+      path: '/channels/$channelId'
+      fullPath: '/servers/$serverId/channels/$channelId'
+      preLoaderRoute: typeof AuthServersServerIdChannelsChannelIdRouteImport
+      parentRoute: typeof AuthServersServerIdRoute
+    }
+    '/_auth/servers/$serverId/channels/$channelId/chat': {
+      id: '/_auth/servers/$serverId/channels/$channelId/chat'
+      path: '/chat'
+      fullPath: '/servers/$serverId/channels/$channelId/chat'
+      preLoaderRoute: typeof AuthServersServerIdChannelsChannelIdChatRouteImport
+      parentRoute: typeof AuthServersServerIdChannelsChannelIdRoute
+    }
+    '/_auth/servers/$serverId/channels/$channelId/chat/': {
+      id: '/_auth/servers/$serverId/channels/$channelId/chat/'
+      path: '/'
+      fullPath: '/servers/$serverId/channels/$channelId/chat/'
+      preLoaderRoute: typeof AuthServersServerIdChannelsChannelIdChatIndexRouteImport
+      parentRoute: typeof AuthServersServerIdChannelsChannelIdChatRoute
+    }
   }
 }
 
@@ -199,14 +275,58 @@ const AccountRouteRouteWithChildren = AccountRouteRoute._addFileChildren(
   AccountRouteRouteChildren,
 )
 
+interface AuthServersServerIdChannelsChannelIdChatRouteChildren {
+  AuthServersServerIdChannelsChannelIdChatIndexRoute: typeof AuthServersServerIdChannelsChannelIdChatIndexRoute
+}
+
+const AuthServersServerIdChannelsChannelIdChatRouteChildren: AuthServersServerIdChannelsChannelIdChatRouteChildren =
+  {
+    AuthServersServerIdChannelsChannelIdChatIndexRoute:
+      AuthServersServerIdChannelsChannelIdChatIndexRoute,
+  }
+
+const AuthServersServerIdChannelsChannelIdChatRouteWithChildren =
+  AuthServersServerIdChannelsChannelIdChatRoute._addFileChildren(
+    AuthServersServerIdChannelsChannelIdChatRouteChildren,
+  )
+
+interface AuthServersServerIdChannelsChannelIdRouteChildren {
+  AuthServersServerIdChannelsChannelIdChatRoute: typeof AuthServersServerIdChannelsChannelIdChatRouteWithChildren
+}
+
+const AuthServersServerIdChannelsChannelIdRouteChildren: AuthServersServerIdChannelsChannelIdRouteChildren =
+  {
+    AuthServersServerIdChannelsChannelIdChatRoute:
+      AuthServersServerIdChannelsChannelIdChatRouteWithChildren,
+  }
+
+const AuthServersServerIdChannelsChannelIdRouteWithChildren =
+  AuthServersServerIdChannelsChannelIdRoute._addFileChildren(
+    AuthServersServerIdChannelsChannelIdRouteChildren,
+  )
+
+interface AuthServersServerIdRouteChildren {
+  AuthServersServerIdIndexRoute: typeof AuthServersServerIdIndexRoute
+  AuthServersServerIdChannelsChannelIdRoute: typeof AuthServersServerIdChannelsChannelIdRouteWithChildren
+}
+
+const AuthServersServerIdRouteChildren: AuthServersServerIdRouteChildren = {
+  AuthServersServerIdIndexRoute: AuthServersServerIdIndexRoute,
+  AuthServersServerIdChannelsChannelIdRoute:
+    AuthServersServerIdChannelsChannelIdRouteWithChildren,
+}
+
+const AuthServersServerIdRouteWithChildren =
+  AuthServersServerIdRoute._addFileChildren(AuthServersServerIdRouteChildren)
+
 interface AuthRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
-  AuthServersServerIdRoute: typeof AuthServersServerIdRoute
+  AuthServersServerIdRoute: typeof AuthServersServerIdRouteWithChildren
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
-  AuthServersServerIdRoute: AuthServersServerIdRoute,
+  AuthServersServerIdRoute: AuthServersServerIdRouteWithChildren,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

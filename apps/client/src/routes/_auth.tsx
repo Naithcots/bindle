@@ -24,9 +24,9 @@ function RouteComponent() {
           <input id="drawer" type="checkbox" className="d-drawer-toggle" />
           <div className="d-drawer-content flex w-full flex-col">
             <Header />
-            <div className="grow">
+            <main className="grow">
               <Outlet />
-            </div>
+            </main>
           </div>
           <div className="d-drawer-side">
             <label
@@ -44,9 +44,9 @@ function RouteComponent() {
       <div className="hidden h-full md:flex">
         <Sidenav />
         <Aside />
-        <div className="grow">
+        <main className="w-full">
           <Outlet />
-        </div>
+        </main>
       </div>
     </>
   );
