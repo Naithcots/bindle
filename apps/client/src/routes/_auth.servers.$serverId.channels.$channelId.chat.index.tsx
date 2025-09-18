@@ -1,7 +1,7 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { SendHorizonalIcon } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { trpcQuery } from "../../lib/trpc";
 import { useAuth } from "../providers/auth/auth-context";
 
@@ -71,15 +71,53 @@ function Messages() {
 function MessageInput() {
   const { channelId } = Route.useParams();
   const [input, setInput] = useState("");
-  const sendMessageMutation = useMutation(
-    trpcQuery.channels.createMessage.mutationOptions(),
-  );
+  const wsRef = useRef<WebSocket>(null);
 
   const handleSend = () => {
     if (input.trim().length === 0) return;
-    sendMessageMutation.mutate({ channelId, content: input });
+    wsRef.current?.send(
+      JSON.stringify({
+        type: "sendMessageToChannel",
+        payload: { channelId, message: input },
+      }),
+    );
     setInput("");
   };
+
+  useEffect(() => {
+    const ws = new WebSocket(import.meta.env.VITE_WS_URL!);
+
+    ws.onopen = () => {
+      console.log("WebSocket connection established");
+      ws.send(
+        JSON.stringify({
+          type: "joinChannel",
+          payload: { channelId, token: localStorage.getItem("token") },
+        }),
+      );
+    };
+
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      console.log("Received message:", data);
+      // Handle incoming messages as needed
+    };
+
+    ws.onclose = () => {
+      console.log("WebSocket connection closed");
+    };
+
+    ws.onerror = (error) => {
+      console.error("WebSocket error:", error);
+    };
+
+    wsRef.current = ws;
+
+    return () => {
+      // ws.send(JSON.stringify({ type: "leaveChannel", payload: { channelId } }));
+      if (ws.readyState === ws.OPEN) ws.close();
+    };
+  }, [channelId]);
 
   return (
     <div className="flex gap-x-3">

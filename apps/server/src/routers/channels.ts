@@ -66,30 +66,30 @@ export const channelsRouter = router({
 
       return formattedMessages;
     }),
-  createMessage: protectedProcedure
-    .input(z.object({ channelId: z.string(), content: z.string().min(1) }))
-    .mutation(
-      async ({ input: { channelId, content }, ctx: { user, prisma } }) => {
-        const channel = await prisma.channel.findUnique({
-          where: {
-            id: channelId,
-            server: { members: { some: { id: user.id } } },
-          },
-        });
-        if (!channel) {
-          throw new TRPCError({
-            code: "UNAUTHORIZED",
-            message: "You are not a member of this server.",
-          });
-        }
-        const message = await prisma.message.create({
-          data: {
-            content,
-            channel: { connect: { id: channelId } },
-            author: { connect: { id: user.id } },
-          },
-        });
-        return message;
-      },
-    ),
+  // createMessage: protectedProcedure
+  //   .input(z.object({ channelId: z.string(), content: z.string().min(1) }))
+  //   .mutation(
+  //     async ({ input: { channelId, content }, ctx: { user, prisma } }) => {
+  //       const channel = await prisma.channel.findUnique({
+  //         where: {
+  //           id: channelId,
+  //           server: { members: { some: { id: user.id } } },
+  //         },
+  //       });
+  //       if (!channel) {
+  //         throw new TRPCError({
+  //           code: "UNAUTHORIZED",
+  //           message: "You are not a member of this server.",
+  //         });
+  //       }
+  //       const message = await prisma.message.create({
+  //         data: {
+  //           content,
+  //           channel: { connect: { id: channelId } },
+  //           author: { connect: { id: user.id } },
+  //         },
+  //       });
+  //       return message;
+  //     },
+  //   ),
 });
