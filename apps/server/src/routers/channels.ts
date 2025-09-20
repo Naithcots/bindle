@@ -53,48 +53,30 @@ export const channelsRouter = router({
         input: { channelId, cursor, limit },
         ctx: { user, prisma },
       }) => {
-        let messages;
-        if (cursor) {
-          messages = await prisma.message.findMany({
-            where: {
-              channelId,
-              channel: { server: { members: { some: { id: user.id } } } },
-            },
-            include: { author: { select: { profile: true } } },
-            orderBy: { createdAt: "asc" },
-            cursor: { id: cursor },
-            take: limit,
-            skip: 1,
+        const messages = await prisma.message.findMany({
+          where: {
+            channelId,
+            channel: { server: { members: { some: { id: user.id } } } },
+          },
+          include: { author: { select: { profile: true } } },
+          orderBy: { createdAt: "desc" },
+          ...(cursor ? { cursor: { id: cursor } } : {}),
+          take: limit,
+          skip: cursor ? 1 : 0,
+        });
+        if (!messages) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "You are not a member of this server.",
           });
-          if (!messages) {
-            throw new TRPCError({
-              code: "UNAUTHORIZED",
-              message: "You are not a member of this server.",
-            });
-          }
-        } else {
-          messages = await prisma.message.findMany({
-            where: {
-              channelId,
-              channel: { server: { members: { some: { id: user.id } } } },
-            },
-            include: { author: { select: { profile: true } } },
-            orderBy: { createdAt: "asc" },
-            take: limit,
-          });
-          if (!messages) {
-            throw new TRPCError({
-              code: "UNAUTHORIZED",
-              message: "You are not a member of this server.",
-            });
-          }
         }
 
-        const formattedMessages = messages.map(
-          ({ author: { profile }, ...rest }) => {
+        const formattedMessages = {
+          data: messages.map(({ author: { profile }, ...rest }) => {
             return { sender: profile, ...rest };
-          },
-        );
+          }),
+          nextCursor: messages.length < limit ? null : messages[limit - 1]?.id,
+        };
 
         return formattedMessages;
       },

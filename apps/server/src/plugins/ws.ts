@@ -26,6 +26,7 @@ const websocketPlugin: FastifyPluginAsync = async (fastify) => {
 
     socket.on("close", () => {
       fastify.log.info("WebSocket connection closed");
+      channelManager.unsubscribeAll(socket);
     });
 
     socket.on("error", (err) => {
@@ -111,17 +112,34 @@ class ChannelManager {
     if (!this.channels.has(channelId)) {
       this.channels.set(channelId, new Set());
     }
-    this.channels.get(channelId)?.add(socket);
-    console.log(
-      `Subscribed to channel ${channelId}. Total subscribers: ${this.channels.get(channelId)?.size}`,
-    );
+    if (!this.channels.get(channelId)?.has(socket)) {
+      this.channels.get(channelId)?.add(socket);
+      console.log(
+        `Subscribed to channel ${channelId}. Total subscribers: ${this.channels.get(channelId)?.size}`,
+      );
+    }
   }
 
   unsubscribe(channelId: string, socket: WebSocket) {
     this.channels.get(channelId)?.delete(socket);
+    if (this.channels.get(channelId)?.size === 0) {
+      this.channels.delete(channelId);
+    }
     console.log(
       `Unsubscribed from channel ${channelId}. Total subscribers: ${this.channels.get(channelId)?.size}`,
     );
+  }
+
+  unsubscribeAll(socket: WebSocket) {
+    this.channels.forEach((sockets, channelId) => {
+      if (sockets.has(socket)) {
+        this.unsubscribe(channelId, socket);
+      }
+      if (sockets.size === 0) {
+        this.channels.delete(channelId);
+      }
+    });
+    console.log("Unsubscribed from all channels.");
   }
 
   broadcast(
@@ -132,7 +150,6 @@ class ChannelManager {
       type: "newMessage",
       payload: message,
     };
-
     this.channels.get(channelId)?.forEach((socket) => {
       socket.send(JSON.stringify(payload));
     });
