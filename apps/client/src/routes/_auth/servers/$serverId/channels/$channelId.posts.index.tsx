@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute(
-  "/_auth/servers/$serverId/channels/$channelId",
-)();
+  "/_auth/servers/$serverId/channels/$channelId/posts/",
+)({});

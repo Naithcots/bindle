@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { trpc } from "../../lib/trpc";
+import { trpc } from "../../../../../lib/trpc";
 
 export const Route = createFileRoute("/_auth/servers/$serverId/")({
   beforeLoad: async ({ params: { serverId } }) => {
@@ -11,7 +11,7 @@ export const Route = createFileRoute("/_auth/servers/$serverId/")({
     }
     if (server.channels.length === 0) throw redirect({ to: "/" });
     throw redirect({
-      to: "/servers/$serverId/channels/$channelId",
+      to: "/servers/$serverId/channels/$channelId/chat",
       params: { serverId: server.id, channelId: server.channels[0].id },
     });
   },

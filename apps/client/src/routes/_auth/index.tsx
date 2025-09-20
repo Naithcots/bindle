@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useAuth, type AuthUser } from "../providers/auth/auth-context";
+import { useAuth, type AuthUser } from "../../providers/auth/auth-context";
 
 export const Route = createFileRoute("/_auth/")({
-  component: Index,
+  component: RouteComponent,
 });
 
-function Index() {
+function RouteComponent() {
   const auth = useAuth();
   const user = auth.user as AuthUser;
 

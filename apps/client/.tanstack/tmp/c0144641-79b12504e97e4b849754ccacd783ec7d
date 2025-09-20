@@ -2,12 +2,21 @@ import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { SendHorizonalIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { trpcQuery } from "../../lib/trpc";
-import { useAuth } from "../providers/auth/auth-context";
+import { trpcQuery } from "../../../../../../lib/trpc";
+import { useAuth } from "../../../../../providers/auth/auth-context";
 
 export const Route = createFileRoute(
   "/_auth/servers/$serverId/channels/$channelId/chat/",
 )({
+  loader: async ({ context: { queryClient, trpc }, params: { channelId } }) => {
+    await queryClient.ensureInfiniteQueryData(
+      trpc.channels.messages.infiniteQueryOptions({
+        channelId,
+        limit: 50,
+        cursor: null,
+      }),
+    );
+  },
   component: RouteComponent,
 });
 
