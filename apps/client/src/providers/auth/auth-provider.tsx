@@ -18,14 +18,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      trpc.auth.current.query().then((data) => {
-        if (data) {
-          setUser(data);
-        } else {
-          setUser(null);
-        }
-      });
-    }
+      trpc.auth.current
+        .query()
+        .then((data) => setUser(data))
+        .catch(() => setUser(null));
+    } else setUser(null);
   }, []);
 
   if (user === undefined) {
