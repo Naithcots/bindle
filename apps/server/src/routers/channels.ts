@@ -41,31 +41,64 @@ export const channelsRouter = router({
       return channel;
     }),
   messages: protectedProcedure
-    .input(z.object({ channelId: z.string() }))
-    .query(async ({ input: { channelId }, ctx: { user, prisma } }) => {
-      const messages = await prisma.message.findMany({
-        where: {
-          channelId,
-          channel: { server: { members: { some: { id: user.id } } } },
-        },
-        include: { author: { select: { profile: true } } },
-        orderBy: { createdAt: "asc" },
-      });
-      if (!messages) {
-        throw new TRPCError({
-          code: "UNAUTHORIZED",
-          message: "You are not a member of this server.",
-        });
-      }
+    .input(
+      z.object({
+        channelId: z.string(),
+        cursor: z.string().nullable(),
+        limit: z.number().min(1).max(100).default(20),
+      }),
+    )
+    .query(
+      async ({
+        input: { channelId, cursor, limit },
+        ctx: { user, prisma },
+      }) => {
+        let messages;
+        if (cursor) {
+          messages = await prisma.message.findMany({
+            where: {
+              channelId,
+              channel: { server: { members: { some: { id: user.id } } } },
+            },
+            include: { author: { select: { profile: true } } },
+            orderBy: { createdAt: "asc" },
+            cursor: { id: cursor },
+            take: limit,
+            skip: 1,
+          });
+          if (!messages) {
+            throw new TRPCError({
+              code: "UNAUTHORIZED",
+              message: "You are not a member of this server.",
+            });
+          }
+        } else {
+          messages = await prisma.message.findMany({
+            where: {
+              channelId,
+              channel: { server: { members: { some: { id: user.id } } } },
+            },
+            include: { author: { select: { profile: true } } },
+            orderBy: { createdAt: "asc" },
+            take: limit,
+          });
+          if (!messages) {
+            throw new TRPCError({
+              code: "UNAUTHORIZED",
+              message: "You are not a member of this server.",
+            });
+          }
+        }
 
-      const formattedMessages = messages.map(
-        ({ author: { profile }, ...rest }) => {
-          return { sender: profile, ...rest };
-        },
-      );
+        const formattedMessages = messages.map(
+          ({ author: { profile }, ...rest }) => {
+            return { sender: profile, ...rest };
+          },
+        );
 
-      return formattedMessages;
-    }),
+        return formattedMessages;
+      },
+    ),
   // createMessage: protectedProcedure
   //   .input(z.object({ channelId: z.string(), content: z.string().min(1) }))
   //   .mutation(
