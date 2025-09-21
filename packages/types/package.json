@@ -1,0 +1,14 @@
+{
+  "name": "@repo/types",
+  "scripts": {
+    "dev": "tsc --watch",
+    "build": "tsc",
+    "format": "prettier --write ."
+  },
+  "exports": {
+    "./ws": "./dist/ws.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}

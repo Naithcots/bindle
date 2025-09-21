@@ -4,9 +4,7 @@ interface MessageProps {
     nickname: string;
     avatarUrl?: string;
   };
-  content: {
-    text: string;
-  };
+  content: string[];
   createdAt: string;
 }
 
@@ -33,7 +31,9 @@ export default function Message({ content, sender, createdAt }: MessageProps) {
             ({new Date(createdAt).toLocaleTimeString()})
           </span>
         </p>
-        <p>{content.text}</p>
+        {content.map((text, index) => (
+          <p key={index}>{text}</p>
+        ))}
       </div>
     </article>
   );

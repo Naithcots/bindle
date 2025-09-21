@@ -947,6 +947,14 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@repo/types@workspace:*, @repo/types@workspace:packages/types":
+  version: 0.0.0-use.local
+  resolution: "@repo/types@workspace:packages/types"
+  dependencies:
+    typescript: "npm:^5.9.2"
+  languageName: unknown
+  linkType: soft
+
 "@rolldown/pluginutils@npm:1.0.0-beta.32":
   version: 1.0.0-beta.32
   resolution: "@rolldown/pluginutils@npm:1.0.0-beta.32"
@@ -2285,6 +2293,7 @@ __metadata:
   resolution: "client@workspace:apps/client"
   dependencies:
     "@eslint/js": "npm:^9.33.0"
+    "@repo/types": "workspace:*"
     "@tailwindcss/vite": "npm:^4.1.13"
     "@tanstack/eslint-plugin-router": "npm:^1.131.2"
     "@tanstack/react-form": "npm:^1.20.0"
@@ -4596,6 +4605,7 @@ __metadata:
     "@fastify/jwt": "npm:^10.0.0"
     "@fastify/websocket": "npm:^11.2.0"
     "@prisma/client": "npm:6.16.1"
+    "@repo/types": "workspace:*"
     "@trpc/server": "npm:^11.5.1"
     "@types/node": "npm:^24.3.1"
     "@types/validator": "npm:^13"

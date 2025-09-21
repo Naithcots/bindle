@@ -1,18 +1,38 @@
-import ws, { type WebSocket } from "@fastify/websocket";
+import ws from "@fastify/websocket";
+import {
+  type ClientToServerMessage,
+  type ServerToClientMessage,
+} from "@repo/types/ws";
 import type { FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
 import { z } from "zod";
+import channelManager from "../lib/channelManager";
 import prisma from "../lib/prisma";
 
-const socketMessageSchemaIn = z.object({
-  type: z.enum([
-    "joinChannel",
-    "leaveChannel",
-    "sendMessageToChannel",
-  ] as const),
-  payload: z.any(),
-});
-type SocketMessageIn = z.infer<typeof socketMessageSchemaIn>;
+const clientToServerMessageSchema: z.ZodType<ClientToServerMessage> =
+  z.discriminatedUnion("type", [
+    z.object({
+      type: z.literal("channel:join"),
+      payload: z.object({
+        channelId: z.string(),
+        token: z.string(),
+      }),
+    }),
+    z.object({
+      type: z.literal("channel:leave"),
+      payload: z.object({
+        channelId: z.string(),
+      }),
+    }),
+    z.object({
+      type: z.literal("channel:message:send"),
+      payload: z.object({
+        channelId: z.string(),
+        content: z.string(),
+        tempId: z.string(),
+      }),
+    }),
+  ]);
 
 const websocketPlugin: FastifyPluginAsync = async (fastify) => {
   await fastify.register(ws);
@@ -34,21 +54,20 @@ const websocketPlugin: FastifyPluginAsync = async (fastify) => {
     });
 
     socket.on("message", async (rawData) => {
-      let data: SocketMessageIn;
-      try {
-        data = socketMessageSchemaIn.parse(JSON.parse(rawData.toString()));
-      } catch (err) {
-        socket.send(
-          JSON.stringify({ type: "error", payload: "Invalid JSON format" }),
-        );
+      const { success, data, error } = clientToServerMessageSchema.safeParse(
+        JSON.parse(rawData.toString()),
+      );
+
+      if (!success) {
+        fastify.log.error(`Message parse error: ${error.message}`);
         socket.close();
         return;
       }
 
-      fastify.log.info(`Received message: ${data}`);
+      fastify.log.info(`Message received: ${JSON.stringify(data)}`);
 
       switch (data.type) {
-        case "joinChannel": {
+        case "channel:join": {
           const { channelId, token } = data.payload;
           try {
             const { id } = req.server.jwt.verify<{ id: string }>(token);
@@ -63,12 +82,12 @@ const websocketPlugin: FastifyPluginAsync = async (fastify) => {
           channelManager.subscribe(channelId, socket);
           return;
         }
-        case "leaveChannel": {
+        case "channel:leave": {
           const { channelId } = data.payload;
           channelManager.unsubscribe(channelId, socket);
           return;
         }
-        case "sendMessageToChannel": {
+        case "channel:message:send": {
           if (!user) {
             socket.send(
               JSON.stringify({ type: "error", payload: "Not authenticated" }),
@@ -77,19 +96,28 @@ const websocketPlugin: FastifyPluginAsync = async (fastify) => {
             return;
           }
           const { channelId, content, tempId } = data.payload;
-          const dbMessage = await prisma.message.create({
-            data: {
-              content,
-              author: { connect: { id: user.id } },
-              channel: { connect: { id: channelId } },
+          const { author, createdAt, updatedAt, ...rest } =
+            await prisma.message.create({
+              data: {
+                content,
+                author: { connect: { id: user.id } },
+                channel: { connect: { id: channelId } },
+              },
+              include: { author: { select: { profile: true } } },
+            });
+          const message: ServerToClientMessage = {
+            type: "channel:message:new",
+            payload: {
+              tempId,
+              data: {
+                sender: author.profile!,
+                createdAt: createdAt.toISOString(),
+                updatedAt: updatedAt.toISOString(),
+                ...rest,
+              },
             },
-          });
-          channelManager.broadcast(channelId, {
-            tempId,
-            content,
-            id: dbMessage.id,
-            authorId: user.id,
-          });
+          };
+          channelManager.broadcast(channelId, message.payload);
           return;
         }
         default: {
@@ -104,58 +132,3 @@ const websocketPlugin: FastifyPluginAsync = async (fastify) => {
 };
 
 export default fp(websocketPlugin);
-
-class ChannelManager {
-  private channels: Map<string, Set<WebSocket>> = new Map();
-
-  subscribe(channelId: string, socket: WebSocket) {
-    if (!this.channels.has(channelId)) {
-      this.channels.set(channelId, new Set());
-    }
-    if (!this.channels.get(channelId)?.has(socket)) {
-      this.channels.get(channelId)?.add(socket);
-      console.log(
-        `Subscribed to channel ${channelId}. Total subscribers: ${this.channels.get(channelId)?.size}`,
-      );
-    }
-  }
-
-  unsubscribe(channelId: string, socket: WebSocket) {
-    this.channels.get(channelId)?.delete(socket);
-    if (this.channels.get(channelId)?.size === 0) {
-      this.channels.delete(channelId);
-    }
-    console.log(
-      `Unsubscribed from channel ${channelId}. Total subscribers: ${this.channels.get(channelId)?.size}`,
-    );
-  }
-
-  unsubscribeAll(socket: WebSocket) {
-    this.channels.forEach((sockets, channelId) => {
-      if (sockets.has(socket)) {
-        this.unsubscribe(channelId, socket);
-      }
-      if (sockets.size === 0) {
-        this.channels.delete(channelId);
-      }
-    });
-    console.log("Unsubscribed from all channels.");
-  }
-
-  broadcast(
-    channelId: string,
-    message: { tempId: string; content: string; id: string; authorId: string },
-  ) {
-    const payload = {
-      type: "newMessage",
-      payload: message,
-    };
-    this.channels.get(channelId)?.forEach((socket) => {
-      socket.send(JSON.stringify(payload));
-    });
-    console.log(
-      `Broadcasted message to channel ${channelId}, ${this.channels.get(channelId)?.size} subscribers.`,
-    );
-  }
-}
-const channelManager = new ChannelManager();
