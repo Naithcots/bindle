@@ -10,7 +10,7 @@ const Sidenav = () => {
 
   return (
     <nav className="flex">
-      <div className="bg-base-300 flex flex-col p-2">
+      <div className="flex flex-col p-2">
         <HomeLink />
         <div className="d-divider mt-1 mb-2" />
         <div

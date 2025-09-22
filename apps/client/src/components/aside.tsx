@@ -9,8 +9,8 @@ export default function Aside() {
   const mode = serverId ? "server" : "root";
 
   return (
-    <aside className="flex grow md:min-w-56 md:grow-0">
-      <div className="bg-base-300 text-base-content flex w-full flex-col p-3">
+    <aside className="flex grow">
+      <div className="flex w-full flex-col p-3">
         {mode === "root" ? (
           <RootHeader />
         ) : (
