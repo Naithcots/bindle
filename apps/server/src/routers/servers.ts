@@ -1,12 +1,22 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, publicProcedure, router } from "../trpc";
+import { protectedProcedure, router } from "../trpc";
 
 export const serversRouter = router({
-  list: publicProcedure.query(async ({ ctx: { prisma } }) => {
-    const servers = await prisma.server.findMany();
-    return servers;
-  }),
+  list: protectedProcedure
+    .input(z.object({ joined: z.boolean().optional() }))
+    .query(async ({ input: { joined }, ctx: { user, prisma } }) => {
+      const servers = await prisma.server.findMany({
+        where: {
+          ...(joined !== undefined && {
+            members: joined
+              ? { some: { id: user.id } }
+              : { none: { id: user.id } },
+          }),
+        },
+      });
+      return servers;
+    }),
   get: protectedProcedure
     .input(z.string())
     .query(async ({ input, ctx: { user, prisma } }) => {
@@ -61,5 +71,51 @@ export const serversRouter = router({
         },
       });
       return server;
+    }),
+  join: protectedProcedure
+    .input(z.string())
+    .mutation(async ({ input, ctx: { user, prisma } }) => {
+      const server = await prisma.server.update({
+        where: { id: input },
+        data: {
+          members: {
+            connect: { id: user.id },
+          },
+        },
+      });
+
+      if (!server) throw new TRPCError({ code: "NOT_FOUND" });
+      return {
+        success: true,
+      };
+    }),
+  leave: protectedProcedure
+    .input(z.string())
+    .mutation(async ({ input, ctx: { user, prisma } }) => {
+      const server = await prisma.server.update({
+        where: { id: input },
+        data: {
+          members: {
+            disconnect: { id: user.id },
+          },
+        },
+      });
+
+      if (!server) throw new TRPCError({ code: "NOT_FOUND" });
+      return {
+        success: true,
+      };
+    }),
+  delete: protectedProcedure
+    .input(z.string())
+    .mutation(async ({ input, ctx: { user, prisma } }) => {
+      const server = await prisma.server.delete({
+        where: { id: input, ownerId: user.id },
+      });
+
+      if (!server) throw new TRPCError({ code: "NOT_FOUND" });
+      return {
+        success: true,
+      };
     }),
 });

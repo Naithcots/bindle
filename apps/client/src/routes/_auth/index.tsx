@@ -5,6 +5,11 @@ import NoServers from "./-components/no-servers";
 
 export const Route = createFileRoute("/_auth/")({
   component: RouteComponent,
+  loader: async ({ context: { queryClient, trpc } }) => {
+    queryClient.ensureQueryData(
+      trpc.servers.list.queryOptions({ joined: undefined }),
+    );
+  },
 });
 
 function RouteComponent() {

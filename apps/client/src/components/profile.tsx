@@ -9,10 +9,7 @@ export default function Profile() {
   return (
     <div className="rounded-box border-base-100 m-2 flex items-center border p-3">
       <div className="grow">
-        <Avatar
-          nickname={user!.profile.nickname}
-          src={user!.profile.avatarUrl}
-        />
+        <Avatar name={user!.profile.nickname} src={user!.profile.avatarUrl} />
         <span className="ml-2 font-semibold">{user!.profile.nickname}</span>
       </div>
       <Link to="/settings" className="d-btn d-btn-square">

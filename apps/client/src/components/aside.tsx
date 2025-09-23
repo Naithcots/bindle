@@ -1,7 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
-import { HouseIcon, SearchIcon } from "lucide-react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { CogIcon, HouseIcon, SearchIcon } from "lucide-react";
 import { trpcQuery } from "../../lib/trpc";
+import { toggleAppDrawer } from "./drawer/lib";
 
 export default function Aside() {
   const { serverId } = useParams({ strict: false });
@@ -49,11 +50,23 @@ function RootHeader() {
 }
 
 function ServerHeader({ serverId }: { serverId: string }) {
-  const { data } = useQuery(trpcQuery.servers.get.queryOptions(serverId));
+  const navigate = useNavigate();
+  const { data } = useSuspenseQuery(
+    trpcQuery.servers.get.queryOptions(serverId),
+  );
 
   return (
-    <div>
-      <h2 className="text-xl font-semibold">{data?.name}</h2>
+    <div className="flex items-center justify-between">
+      <h2 className="text-xl font-semibold">{data.name}</h2>
+      <button
+        onClick={() => {
+          toggleAppDrawer();
+          navigate({ to: "/servers/$serverId/settings", params: { serverId } });
+        }}
+        className="d-btn d-btn-square"
+      >
+        <CogIcon />
+      </button>
     </div>
   );
 }
@@ -72,7 +85,7 @@ function RootContent() {
 }
 
 function ServerContent({ serverId }: { serverId: string }) {
-  const { data } = useQuery(
+  const { data } = useSuspenseQuery(
     trpcQuery.servers.channelList.queryOptions({ serverId }),
   );
 
@@ -82,9 +95,10 @@ function ServerContent({ serverId }: { serverId: string }) {
         channels
       </h2>
       <div className="space-y-2 overflow-y-auto">
-        {data?.map(({ id, name }) => (
+        {data.map(({ id, name }) => (
           <Link
             to="/servers/$serverId/channels/$channelId"
+            onClick={toggleAppDrawer}
             activeProps={{ className: "bg-primary text-primary-content" }}
             params={{ serverId, channelId: id }}
             key={id}

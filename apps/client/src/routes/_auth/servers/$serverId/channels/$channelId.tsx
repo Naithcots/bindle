@@ -41,7 +41,7 @@ function RouteComponent() {
           </Link>
         </div>
       </section>
-      <section className="h-full overflow-y-hidden">
+      <section className="flex grow flex-col overflow-y-hidden">
         <Outlet />
       </section>
     </article>

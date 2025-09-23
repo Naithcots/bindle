@@ -1,12 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
+import { PlusIcon } from "lucide-react";
 import { trpcQuery } from "../../../lib/trpc";
 import ReactLogo from "../../assets/react.svg";
 import styles from "./sidenav.module.css";
 import Tooltip from "./tooltip";
 
 const Sidenav = () => {
-  const { data } = useQuery(trpcQuery.auth.servers.queryOptions());
+  const { data } = useSuspenseQuery(trpcQuery.auth.servers.queryOptions());
 
   return (
     <nav className="flex">
@@ -16,9 +17,12 @@ const Sidenav = () => {
         <div
           className={`${styles["scroll-container"]} flex h-full flex-col gap-y-3 overflow-y-auto`}
         >
-          {data?.map(({ id, name }) => (
+          {data.map(({ id, name }) => (
             <ServerLink serverId={id} serverName={name} key={id} />
           ))}
+          <Link to="/actions/servers" className="d-btn d-btn-circle h-12 w-12">
+            <PlusIcon />
+          </Link>
         </div>
       </div>
     </nav>

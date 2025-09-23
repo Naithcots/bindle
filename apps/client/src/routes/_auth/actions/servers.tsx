@@ -1,30 +1,38 @@
 import { useForm } from "@tanstack/react-form";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { trpcQuery } from "../../../lib/trpc";
+import PublicServers from "../-components/public-servers";
+import { trpcQuery } from "../../../../lib/trpc";
 
-export const Route = createFileRoute("/actions/servers")({
+export const Route = createFileRoute("/_auth/actions/servers")({
   loader: ({ context: { queryClient, trpc } }) => {
-    queryClient.ensureQueryData(trpc.servers.list.queryOptions());
+    queryClient.ensureQueryData(
+      trpc.servers.list.queryOptions({ joined: false }),
+    );
   },
   component: RouteComponent,
 });
 
 function RouteComponent() {
   return (
-    <main className="p-3">
+    <main className="p-4">
       <article>
-        <h2 className="mb-3 text-2xl font-bold">Server Actions</h2>
-        <section className="mb-3">
-          <h3 className="text-xl font-semibold">Create new server</h3>
-          <NewServerForm />
-        </section>
-        <section>
-          <h3 className="text-xl font-semibold">Browse servers</h3>
-          <ServerBrowser />
-        </section>
+        <h2 className="mb-4 text-3xl font-bold">Server Actions</h2>
+        <div className="space-y-5">
+          <NewServerSection />
+          <ServerSection />
+        </div>
       </article>
     </main>
+  );
+}
+
+function NewServerSection() {
+  return (
+    <section>
+      <h3 className="text-xl font-semibold">Create New</h3>
+      <NewServerForm />
+    </section>
   );
 }
 
@@ -92,14 +100,11 @@ function NewServerForm() {
   );
 }
 
-function ServerBrowser() {
-  const { data } = useQuery(trpcQuery.servers.list.queryOptions());
-
+function ServerSection() {
   return (
     <section>
-      {data?.map((server) => (
-        <div key={server.id}>{server.name}</div>
-      ))}
+      <h3 className="mb-1 text-xl font-semibold">Browse</h3>
+      <PublicServers />
     </section>
   );
 }

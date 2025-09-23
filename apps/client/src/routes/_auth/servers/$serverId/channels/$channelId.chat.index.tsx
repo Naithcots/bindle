@@ -201,8 +201,8 @@ function RouteComponent() {
   }, [messagePagesQuery.data]);
 
   return (
-    <article className="relative flex h-full flex-col px-4 pt-2 pb-4">
-      <div className="relative h-full overflow-hidden">
+    <article className="relative flex grow flex-col overflow-y-hidden px-4 pt-2 pb-4">
+      <div className="relative flex grow flex-col overflow-y-hidden">
         <MessageList
           messages={messageGroupList}
           pendingMessages={pendingMessages}

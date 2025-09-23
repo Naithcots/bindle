@@ -1,5 +1,5 @@
 import { ArrowDownIcon } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   type MessageGroup,
   type PendingMessage,
@@ -22,34 +22,54 @@ export default function MessageList({
   const { user } = useAuth();
   const ref = useRef<HTMLDivElement | null>(null);
   const scrollHeightTracker = useRef<number | null>(null);
-  const lastMessageId = useRef<string | null>(null);
+  const lastMessageGroupInfo = useRef<{ id: string; count: number } | null>(
+    null,
+  );
   const [isAtBottom, setIsAtBottom] = useState(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
 
   const scrollToNewest = (behavior: ScrollBehavior = "auto") => {
+    console.log(ref.current, ref.current?.scrollHeight);
     ref.current?.scrollTo({
       top: ref.current.scrollHeight,
       behavior,
     });
   };
 
-  useLayoutEffect(() => {
-    const latestMessage = messages[messages.length - 1];
-    if (!latestMessage) return;
+  useEffect(() => {
+    const latestMessageGroup = messages[messages.length - 1];
+
+    if (!lastMessageGroupInfo.current) {
+      lastMessageGroupInfo.current = {
+        id: latestMessageGroup?.id ?? "",
+        count: latestMessageGroup?.messages.length ?? 0,
+      };
+      return;
+    }
+
+    console.log("1");
+    console.log(lastMessageGroupInfo.current, latestMessageGroup);
 
     // If new message has been added
-    if (latestMessage.id !== lastMessageId.current) {
-      const isAuthor = latestMessage?.authorId === user?.id;
+    if (
+      latestMessageGroup.id !== lastMessageGroupInfo.current?.id ||
+      (latestMessageGroup.id === lastMessageGroupInfo.current.id &&
+        latestMessageGroup.messages.length !==
+          lastMessageGroupInfo.current.count)
+    ) {
+      const isAuthor = latestMessageGroup?.authorId === user?.id;
 
       if (isAtBottom) {
+        console.log("scrolling to newest");
         scrollToNewest("smooth");
-      } else if (isAuthor) {
-        // scrollToNewest("instant");
-      } else {
+      } else if (!isAuthor) {
         setShowScrollButton(true);
       }
 
-      lastMessageId.current = latestMessage.id;
+      lastMessageGroupInfo.current = {
+        id: latestMessageGroup.id,
+        count: latestMessageGroup.messages.length,
+      };
       return;
     }
 
@@ -59,11 +79,11 @@ export default function MessageList({
       const heightDiff = newScrollHeight - scrollHeightTracker.current;
       ref.current.scrollTop += heightDiff;
       scrollHeightTracker.current = null;
-      return;
     }
-  }, [messages, isAtBottom, user?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages]);
 
-  useLayoutEffect(() => {
+  useEffect(() => {
     const container = ref.current;
     if (!container) return;
 
@@ -98,9 +118,8 @@ export default function MessageList({
     <>
       <section
         ref={ref}
-        className="relative flex h-full grow flex-col gap-y-4 overflow-y-auto"
+        className="relative flex flex-col gap-y-4 overflow-y-auto"
       >
-        {/* <InViewObserver action={onLoadMore} /> */}
         {messages.map((message) => (
           <Message
             key={message.id}

@@ -1,9 +1,9 @@
 interface AvatarProps {
-  nickname: string;
+  name: string;
   src: string | null;
 }
 
-export default function Avatar({ nickname, src }: AvatarProps) {
+export default function Avatar({ name, src }: AvatarProps) {
   return (
     <article className="d-avatar d-avatar-placeholder">
       <div className="bg-primary h-10 w-10 rounded-full">
@@ -11,7 +11,7 @@ export default function Avatar({ nickname, src }: AvatarProps) {
           <img src={src} alt="Avatar Image" />
         ) : (
           <span className="font-semibold">
-            {nickname.substring(0, 2).toUpperCase()}
+            {name.substring(0, 2).toUpperCase()}
           </span>
         )}
       </div>

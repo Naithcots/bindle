@@ -17,18 +17,18 @@ function RouteComponent() {
         <li>
           <Link
             to="/settings/profile"
-            className="bg-base-300 rounded-box block w-full p-4 text-lg font-semibold"
+            className="d-btn d-btn-lg w-full justify-start"
           >
-            <UserRoundCogIcon className="mr-2 inline align-middle" />
+            <UserRoundCogIcon className="mr-2" />
             Profile
           </Link>
         </li>
         <li>
           <Link
             to="/settings/account"
-            className="bg-base-300 rounded-box block w-full p-4 text-lg font-semibold"
+            className="d-btn d-btn-lg w-full justify-start"
           >
-            <WrenchIcon className="mr-2 inline align-middle" />
+            <WrenchIcon className="mr-2" />
             Account
           </Link>
         </li>
@@ -38,9 +38,9 @@ function RouteComponent() {
               signOut();
               navigate({ to: "/account" });
             }}
-            className="bg-error text-error-content rounded-box block w-full cursor-pointer p-4 text-left text-lg font-semibold"
+            className="d-btn d-btn-error d-btn-lg w-full justify-start"
           >
-            <LogOutIcon className="mr-2 inline align-middle" />
+            <LogOutIcon className="mr-2" />
             Sign out
           </button>
         </li>
