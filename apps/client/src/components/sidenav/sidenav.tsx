@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
 import { trpcQuery } from "../../../lib/trpc";
 import ReactLogo from "../../assets/react.svg";
+import { toggleAppDrawer } from "../drawer/lib";
 import styles from "./sidenav.module.css";
 import Tooltip from "./tooltip";
 
@@ -20,7 +21,11 @@ const Sidenav = () => {
           {data.map(({ id, name }) => (
             <ServerLink serverId={id} serverName={name} key={id} />
           ))}
-          <Link to="/actions/servers" className="d-btn d-btn-circle h-12 w-12">
+          <Link
+            to="/actions/servers"
+            onClick={toggleAppDrawer}
+            className="d-btn d-btn-circle h-12 w-12"
+          >
             <PlusIcon />
           </Link>
         </div>

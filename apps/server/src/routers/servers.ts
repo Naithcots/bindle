@@ -49,6 +49,21 @@ export const serversRouter = router({
       }
       return channels;
     }),
+  memberList: protectedProcedure
+    .input(z.object({ serverId: z.string() }))
+    .query(async ({ input, ctx: { user, prisma } }) => {
+      const server = await prisma.server.findUnique({
+        where: { id: input.serverId, members: { some: { id: user.id } } },
+        select: { members: { select: { profile: true } } },
+      });
+      if (!server) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "You are not a member of this server.",
+        });
+      }
+      return server.members;
+    }),
   create: protectedProcedure
     .input(z.string().min(3))
     .mutation(async ({ input, ctx: { user, prisma } }) => {
