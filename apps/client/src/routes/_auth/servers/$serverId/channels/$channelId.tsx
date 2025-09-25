@@ -1,15 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import {
-  EditIcon,
-  FileTextIcon,
-  MessageSquareTextIcon,
-  TrashIcon,
-  UsersIcon,
-} from "lucide-react";
+import { FileTextIcon, MessageSquareTextIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
 import { trpcQuery } from "../../../../../../lib/trpc";
 import MembersPanel from "./-components/MembersPanel";
+import RemoveChannelButton from "./-components/RemoveChannelButton";
+import UpdateChannelButton from "./-components/UpdateChannelButton";
 
 export const Route = createFileRoute(
   "/_auth/servers/$serverId/channels/$channelId",
@@ -42,12 +38,16 @@ function RouteComponent() {
           >
             <UsersIcon size={18} />
           </button>
-          <button className="d-btn d-btn-accent d-btn-square d-btn-sm">
-            <EditIcon size={18} />
-          </button>
-          <button className="d-btn d-btn-error d-btn-square d-btn-sm">
-            <TrashIcon size={18} />
-          </button>
+          <UpdateChannelButton
+            serverId={serverId}
+            channelId={channelId}
+            channelName={channel.name}
+          />
+          <RemoveChannelButton
+            serverId={serverId}
+            channelId={channelId}
+            channelName={channel.name}
+          />
         </div>
       </section>
       <div className="relative flex grow overflow-hidden">

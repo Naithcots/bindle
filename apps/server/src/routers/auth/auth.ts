@@ -40,7 +40,6 @@ export const authRouter = router({
   signIn: publicProcedure
     .input(signInInput)
     .mutation(async ({ input, ctx: { prisma, req } }) => {
-      console.log("1");
       const { email, password: inputPassword } = input;
 
       const user = await prisma.user.findUnique({
@@ -54,21 +53,16 @@ export const authRouter = router({
         },
       });
 
-      console.log("2");
-
       if (
         !user ||
         !user.profile ||
         !(await bcrypt.compare(inputPassword, user.password))
       ) {
-        console.log("3");
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Invalid credentials.",
         });
       }
-
-      console.log("4");
 
       const token = req.server.jwt.sign({ id: user.id }, { expiresIn: "7d" });
       const { password, profile, _count, ...rest } = user;

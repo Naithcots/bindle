@@ -29,7 +29,6 @@ export default function MessageList({
   const [showScrollButton, setShowScrollButton] = useState(false);
 
   const scrollToNewest = (behavior: ScrollBehavior = "auto") => {
-    console.log(ref.current, ref.current?.scrollHeight);
     ref.current?.scrollTo({
       top: ref.current.scrollHeight,
       behavior,
@@ -47,9 +46,6 @@ export default function MessageList({
       return;
     }
 
-    console.log("1");
-    console.log(lastMessageGroupInfo.current, latestMessageGroup);
-
     // If new message has been added
     if (
       latestMessageGroup.id !== lastMessageGroupInfo.current?.id ||
@@ -60,7 +56,6 @@ export default function MessageList({
       const isAuthor = latestMessageGroup?.authorId === user?.id;
 
       if (isAtBottom) {
-        console.log("scrolling to newest");
         scrollToNewest("smooth");
       } else if (!isAuthor) {
         setShowScrollButton(true);

@@ -81,30 +81,71 @@ export const channelsRouter = router({
         return formattedMessages;
       },
     ),
-  // createMessage: protectedProcedure
-  //   .input(z.object({ channelId: z.string(), content: z.string().min(1) }))
-  //   .mutation(
-  //     async ({ input: { channelId, content }, ctx: { user, prisma } }) => {
-  //       const channel = await prisma.channel.findUnique({
-  //         where: {
-  //           id: channelId,
-  //           server: { members: { some: { id: user.id } } },
-  //         },
-  //       });
-  //       if (!channel) {
-  //         throw new TRPCError({
-  //           code: "UNAUTHORIZED",
-  //           message: "You are not a member of this server.",
-  //         });
-  //       }
-  //       const message = await prisma.message.create({
-  //         data: {
-  //           content,
-  //           channel: { connect: { id: channelId } },
-  //           author: { connect: { id: user.id } },
-  //         },
-  //       });
-  //       return message;
-  //     },
-  //   ),
+  update: protectedProcedure
+    .input(
+      z.object({
+        channelId: z.string(),
+        serverId: z.string(),
+        name: z.string().min(2).max(32),
+      }),
+    )
+    .mutation(
+      async ({
+        input: { channelId, serverId, name },
+        ctx: { user, prisma },
+      }) => {
+        let channel;
+        try {
+          channel = await prisma.channel.update({
+            where: {
+              id: channelId,
+              server: { id: serverId, ownerId: user.id },
+            },
+            data: { name },
+          });
+        } catch {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Unable to update channel.",
+          });
+        }
+        return channel;
+      },
+    ),
+  remove: protectedProcedure
+    .input(z.object({ channelId: z.string(), serverId: z.string() }))
+    .mutation(async ({ input, ctx: { user, prisma } }) => {
+      const server = await prisma.server.findUnique({
+        where: { id: input.serverId, ownerId: user.id },
+        select: { _count: { select: { channels: true } } },
+      });
+
+      if (!server) {
+        throw new TRPCError({
+          code: "UNAUTHORIZED",
+          message: "You are not the owner of this server.",
+        });
+      }
+
+      if (server._count.channels === 1) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Unable to delete the last channel. Delete the server instead.",
+        });
+      }
+
+      try {
+        await prisma.channel.delete({
+          where: { id: input.channelId, serverId: input.serverId },
+        });
+      } catch {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Channel not found.",
+        });
+      }
+
+      return { success: true };
+    }),
 });
