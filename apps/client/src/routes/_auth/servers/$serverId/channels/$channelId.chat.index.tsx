@@ -237,14 +237,13 @@ function RouteComponent() {
 
   return (
     <article className="relative flex grow flex-col overflow-y-hidden">
-      <div className="relative flex grow flex-col overflow-y-hidden">
+      <div className="relative my-3 flex grow flex-col overflow-y-hidden">
         <MessageList
           messageGroups={messageGroupList}
           pendingMessages={pendingMessages}
           onLoadMore={handleLoadMore}
         />
       </div>
-      <div className="from-base-200 h-16 bg-gradient-to-t via-transparent to-transparent" />
       <section className="px-4 pb-4">
         <MessageInput
           wsRef={wsRef}
