@@ -32,10 +32,8 @@ export type MessageGroup = {
   id: string;
   createdAt: string;
   updatedAt: string;
-  channelId: string | null;
   messages: Message[];
   authorId: string;
-  conversationId: string | null;
   sender: {
     id: string;
     nickname: string;
@@ -94,6 +92,7 @@ function RouteComponent() {
       {
         id: null,
         tempId,
+        channelId,
         content,
         updatedAt: now,
         createdAt: now,

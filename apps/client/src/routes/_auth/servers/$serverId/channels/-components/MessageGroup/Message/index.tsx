@@ -1,0 +1,100 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
+import { useState } from "react";
+import type { MessageGroup } from "../../../$channelId.chat.index";
+import { trpcQuery } from "../../../../../../../../../lib/trpc";
+import { shortTime } from "../lib";
+import MessageGroupPopup from "../Popup";
+import MessageEditor from "./Editor";
+
+interface MessageProps {
+  variant: "first" | "rest";
+  data: MessageGroup["messages"][number];
+}
+
+export default function Message({ data, variant }: MessageProps) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const [mode, setMode] = useState<"read" | "edit">("read");
+  const isEdited = data.createdAt !== data.updatedAt;
+
+  const deleteMessageMutation = useMutation(
+    trpcQuery.messages.delete.mutationOptions({
+      onSuccess: async () => {
+        await Promise.all([
+          queryClient.invalidateQueries({
+            queryKey: trpcQuery.channels.messages.pathKey(),
+          }),
+          router.invalidate(),
+        ]);
+      },
+    }),
+  );
+
+  if (variant === "first") {
+    return (
+      <div>
+        {mode === "read" && (
+          <p
+            className={`${deleteMessageMutation.isPending ? "opacity-50" : ""}`}
+          >
+            {data.content}
+            {isEdited && <span className="text-xs opacity-50">(edited)</span>}
+          </p>
+        )}
+        {mode === "edit" && (
+          <MessageEditor
+            meta={{ messageId: data.id }}
+            defaultValue={data.content}
+            onCancel={() => setMode("read")}
+            onSuccess={() => setMode("read")}
+          />
+        )}
+        <MessageGroupPopup
+          disabled={deleteMessageMutation.isPending}
+          onEdit={() => {
+            setMode("edit");
+          }}
+          onDelete={() => deleteMessageMutation.mutate(data.id)}
+          onMore={() => {}}
+        />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      tabIndex={-1}
+      className="hover:bg-base-200 focus:bg-base-200 group relative col-span-2 grid w-full grid-cols-subgrid items-center px-4 py-0.5"
+    >
+      <span className="invisible line-clamp-1 h-fit text-[10px] font-semibold opacity-50 group-hover:visible group-focus:visible">
+        {shortTime.format(new Date(data.createdAt))}
+      </span>
+      {mode === "read" && (
+        <p
+          key={data.id}
+          className={`${deleteMessageMutation.isPending ? "opacity-50" : ""}`}
+        >
+          {data.content}
+          {isEdited && <span className="text-xs opacity-50">(edited)</span>}
+        </p>
+      )}
+      {mode === "edit" && (
+        <MessageEditor
+          meta={{ messageId: data.id }}
+          defaultValue={data.content}
+          onCancel={() => setMode("read")}
+          onSuccess={() => setMode("read")}
+        />
+      )}
+      <MessageGroupPopup
+        disabled={deleteMessageMutation.isPending}
+        onEdit={() => {
+          setMode("edit");
+        }}
+        onDelete={() => deleteMessageMutation.mutate(data.id)}
+        onMore={() => {}}
+      />
+    </div>
+  );
+}
