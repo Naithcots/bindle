@@ -37,6 +37,7 @@ export default function MessageList({
 
   useEffect(() => {
     const latestMessageGroup = messages[messages.length - 1];
+    if (!latestMessageGroup) return;
 
     if (!lastMessageGroupInfo.current) {
       lastMessageGroupInfo.current = {

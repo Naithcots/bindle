@@ -23,13 +23,14 @@ export default function RemoveChannelButton({
   const { error, isPending, mutate } = useMutation(
     trpcQuery.channels.remove.mutationOptions({
       onSuccess: async () => {
-        await router.navigate({
-          to: "/servers/$serverId",
-          params: { serverId },
-        });
+        closeDialog();
         router.invalidate();
         queryClient.invalidateQueries({
           queryKey: trpcQuery.servers.channelList.queryKey({ serverId }),
+        });
+        router.navigate({
+          to: "/servers/$serverId",
+          params: { serverId },
         });
       },
     }),
@@ -38,6 +39,10 @@ export default function RemoveChannelButton({
   const showDialog = () => {
     dialogRef.current?.showModal();
   };
+
+  function closeDialog() {
+    dialogRef.current?.close();
+  }
 
   return (
     <span>

@@ -91,9 +91,17 @@ function ServerContent({ serverId }: { serverId: string }) {
 
   return (
     <>
-      <h2 className="mb-3 text-xs font-semibold uppercase opacity-75">
-        channels
-      </h2>
+      <div className="mb-1 flex items-center justify-between">
+        <h2 className="text-xs font-semibold uppercase opacity-75">channels</h2>
+        <Link
+          to="/servers/$serverId/channels/create"
+          onClick={toggleAppDrawer}
+          params={{ serverId }}
+          className="d-btn d-btn-circle d-btn-sm inline-block text-xl font-bold"
+        >
+          +
+        </Link>
+      </div>
       <div className="space-y-2 overflow-y-auto">
         {data.map(({ id, name }) => (
           <Link
