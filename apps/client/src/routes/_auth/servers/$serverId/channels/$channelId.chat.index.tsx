@@ -8,6 +8,7 @@ import {
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { isoDateDiff } from "../../../../../../lib/isoDateDiff";
 import { trpcQuery } from "../../../../../../lib/trpc";
 import MessageInput from "./-components/Input";
 import MessageList from "./-components/MessageList";
@@ -204,7 +205,12 @@ function RouteComponent() {
     const messageGroupList: MessageGroup[] = [];
     for (const message of joinedMessages) {
       const lastGroup = messageGroupList[messageGroupList.length - 1];
-      if (lastGroup?.authorId === message.authorId) {
+      if (
+        lastGroup &&
+        lastGroup.authorId === message.authorId &&
+        isoDateDiff(lastGroup.messages.at(-1)!.createdAt, message.createdAt) <
+          60_000
+      ) {
         lastGroup.messages.push({
           id: message.id,
           content: message.content,
@@ -238,7 +244,8 @@ function RouteComponent() {
           onLoadMore={handleLoadMore}
         />
       </div>
-      <section className="mt-4">
+      <div className="from-base-200 h-16 bg-gradient-to-t via-transparent to-transparent" />
+      <section className="px-4 pb-4">
         <MessageInput
           wsRef={wsRef}
           channelId={channelId}
