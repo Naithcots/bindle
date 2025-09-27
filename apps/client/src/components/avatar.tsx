@@ -1,12 +1,20 @@
 interface AvatarProps {
   name: string;
   src: string | null;
+  size?: "sm" | "md" | "lg" | "xl";
 }
 
-export default function Avatar({ name, src }: AvatarProps) {
+export default function Avatar({ name, src, size = "md" }: AvatarProps) {
+  const sizeClass = {
+    sm: "h-8 w-8",
+    md: "h-10 w-10",
+    lg: "h-12 w-12",
+    xl: "h-14 w-14",
+  }[size];
+
   return (
     <article className="d-avatar d-avatar-placeholder">
-      <div className="bg-primary h-10 w-10 rounded-full">
+      <div className={`bg-primary ${sizeClass} rounded-full`}>
         {src ? (
           <img src={src} alt="Avatar Image" />
         ) : (

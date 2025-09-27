@@ -16,14 +16,23 @@ export interface PendingMessage {
   id: string | null;
   tempId: string;
   content: string;
+  createdAt: string;
+  updatedAt: string;
 }
+
+export type Message = {
+  id: string;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+};
 
 export type MessageGroup = {
   id: string;
   createdAt: string;
   updatedAt: string;
   channelId: string | null;
-  messages: string[];
+  messages: Message[];
   authorId: string;
   conversationId: string | null;
   sender: {
@@ -75,12 +84,20 @@ function RouteComponent() {
   );
   const wsRef = useRef<WebSocket | null>(null);
 
-  const [pendingMessages, setPendingMessages] = useState<
-    { id: string | null; tempId: string; content: string }[]
-  >([]);
+  const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([]);
 
   const addPendingMessage = (tempId: string, content: string) => {
-    setPendingMessages((prev) => [...prev, { id: null, tempId, content }]);
+    const now = new Date().toISOString();
+    setPendingMessages((prev) => [
+      ...prev,
+      {
+        id: null,
+        tempId,
+        content,
+        updatedAt: now,
+        createdAt: now,
+      },
+    ]);
   };
   const removePendingMessage = (tempId: string) => {
     setPendingMessages((prev) => prev.filter((msg) => msg.tempId !== tempId));
@@ -188,11 +205,23 @@ function RouteComponent() {
     for (const message of joinedMessages) {
       const lastGroup = messageGroupList[messageGroupList.length - 1];
       if (lastGroup?.authorId === message.authorId) {
-        lastGroup.messages.push(message.content);
+        lastGroup.messages.push({
+          id: message.id,
+          content: message.content,
+          createdAt: message.createdAt,
+          updatedAt: message.updatedAt,
+        });
       } else {
         const { content, ...rest } = message;
         messageGroupList.push({
-          messages: [content],
+          messages: [
+            {
+              id: message.id,
+              content,
+              createdAt: message.createdAt,
+              updatedAt: message.updatedAt,
+            },
+          ],
           ...rest,
         });
       }
@@ -201,10 +230,10 @@ function RouteComponent() {
   }, [messagePagesQuery.data]);
 
   return (
-    <article className="relative flex grow flex-col overflow-y-hidden px-4 pt-2 pb-4">
+    <article className="relative flex grow flex-col overflow-y-hidden">
       <div className="relative flex grow flex-col overflow-y-hidden">
         <MessageList
-          messages={messageGroupList}
+          messageGroups={messageGroupList}
           pendingMessages={pendingMessages}
           onLoadMore={handleLoadMore}
         />

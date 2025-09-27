@@ -1,21 +1,20 @@
 import { ArrowDownIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
-  type MessageGroup,
+  type MessageGroup as MessageGroupType,
   type PendingMessage,
 } from "../$channelId.chat.index";
 import { useAuth } from "../../../../../../providers/auth/auth-context";
-import Message from "./Message";
+import MessageGroup from "./MessageGroup";
 
 interface MessageListProps {
-  // messages: inferOutput<typeof trpcQuery.channels.messages>["data"];
-  messages: MessageGroup[];
+  messageGroups: MessageGroupType[];
   pendingMessages: PendingMessage[];
   onLoadMore: () => void;
 }
 
 export default function MessageList({
-  messages,
+  messageGroups,
   pendingMessages,
   onLoadMore,
 }: MessageListProps) {
@@ -36,7 +35,7 @@ export default function MessageList({
   };
 
   useEffect(() => {
-    const latestMessageGroup = messages[messages.length - 1];
+    const latestMessageGroup = messageGroups[messageGroups.length - 1];
     if (!latestMessageGroup) return;
 
     if (!lastMessageGroupInfo.current) {
@@ -77,7 +76,7 @@ export default function MessageList({
       scrollHeightTracker.current = null;
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messages]);
+  }, [messageGroups]);
 
   useEffect(() => {
     const container = ref.current;
@@ -102,7 +101,7 @@ export default function MessageList({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ref]);
 
-  if (messages.length === 0) {
+  if (messageGroups.length === 0) {
     return (
       <p className="text-base-content text-center opacity-50">
         No messages yet. Start the conversation!
@@ -116,21 +115,21 @@ export default function MessageList({
         ref={ref}
         className="relative flex flex-col gap-y-4 overflow-y-auto"
       >
-        {messages.map((message) => (
-          <Message
-            key={message.id}
-            content={message.messages}
+        {messageGroups.map((messageGroup) => (
+          <MessageGroup
+            key={messageGroup.id}
+            messages={messageGroup.messages}
             sender={{
-              isOwner: message.authorId === user?.id,
-              nickname: message.sender?.nickname ?? "?",
+              isOwner: messageGroup.authorId === user?.id,
+              nickname: messageGroup.sender?.nickname ?? "?",
             }}
-            createdAt={message.createdAt}
+            createdAt={messageGroup.createdAt}
           />
         ))}
-        {pendingMessages.map((msg) => (
-          <Message
+        {pendingMessages.map((msg, index) => (
+          <MessageGroup
             key={msg.tempId}
-            content={[msg.content]}
+            messages={[{ ...msg, id: index.toString() }]}
             sender={{
               isOwner: true,
               nickname: user?.profile.nickname ?? "You",
