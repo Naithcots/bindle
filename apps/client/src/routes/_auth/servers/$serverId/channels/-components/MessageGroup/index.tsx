@@ -4,7 +4,7 @@ import Avatar from "../../../../../../../components/avatar";
 import { getFormattedDate, intervals } from "./lib";
 import Message from "./Message";
 
-interface MessageProps {
+interface MessageGroupProps {
   sender: {
     isOwner: boolean;
     nickname: string;
@@ -18,7 +18,7 @@ export default function MessageGroup({
   messages,
   sender,
   createdAt,
-}: MessageProps) {
+}: MessageGroupProps) {
   const firstMessage = messages[0];
   const restMessages = messages.slice(1);
 
@@ -60,11 +60,20 @@ export default function MessageGroup({
               {groupDate}
             </span>
           </p>
-          <Message data={firstMessage} variant="first" />
+          <Message
+            data={firstMessage}
+            variant="first"
+            isAuthor={sender.isOwner}
+          />
         </div>
       </div>
       {restMessages.map((message) => (
-        <Message key={message.id} data={message} variant="rest" />
+        <Message
+          key={message.id}
+          data={message}
+          variant="rest"
+          isAuthor={sender.isOwner}
+        />
       ))}
     </article>
   );

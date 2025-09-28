@@ -82,17 +82,40 @@ model Profile {
 }
 
 model User {
-  id                 String         @id @default(nanoid())
-  email              String         @unique
-  verified           Boolean        @default(false)
-  password           String
-  createdAt          DateTime       @default(now())
-  updatedAt          DateTime       @updatedAt
-  profile            Profile?
-  memberOf           Server[]
-  serversOwner       Server[]       @relation(name: "ServerOwner")
-  conversationsOwner Conversation[]
-  posts              Post[]
-  messages           Message[]
-  conversations      Conversation[] @relation("ConversationParticipants")
+  id                     String         @id @default(nanoid())
+  email                  String         @unique
+  verified               Boolean        @default(false)
+  password               String
+  createdAt              DateTime       @default(now())
+  updatedAt              DateTime       @updatedAt
+  profile                Profile?
+  memberOf               Server[]
+  serversOwner           Server[]       @relation(name: "ServerOwner")
+  conversationsOwner     Conversation[]
+  posts                  Post[]
+  messages               Message[]
+  conversations          Conversation[] @relation("ConversationParticipants")
+  sentFriendRequests     Friend[]       @relation("FriendSender")
+  receivedFriendRequests Friend[]       @relation("FriendRecipient")
+}
+
+model Friend {
+  id        String       @id @default(nanoid())
+  status    FriendStatus @default(PENDING)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  sender   User   @relation("FriendSender", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId String
+
+  recipient   User   @relation("FriendRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipientId String
+
+  @@unique([senderId, recipientId])
+}
+
+enum FriendStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
 }

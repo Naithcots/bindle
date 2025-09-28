@@ -2,6 +2,7 @@ import { authRouter } from "./routers/auth/auth";
 import { channelsRouter } from "./routers/channels";
 import { messagesRouter } from "./routers/messages";
 import { serversRouter } from "./routers/servers";
+import { usersRouter } from "./routers/users";
 import { router } from "./trpc";
 
 export const appRouter = router({
@@ -9,6 +10,7 @@ export const appRouter = router({
   servers: serversRouter,
   channels: channelsRouter,
   messages: messagesRouter,
+  users: usersRouter,
 });
 
 export type AppRouter = typeof appRouter;

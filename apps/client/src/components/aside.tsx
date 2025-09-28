@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { CogIcon, HouseIcon, SearchIcon } from "lucide-react";
+import { CogIcon, HouseIcon, SearchIcon, UsersIcon } from "lucide-react";
 import { trpcQuery } from "../../lib/trpc";
 import { toggleAppDrawer } from "./drawer/lib";
 
@@ -43,6 +43,12 @@ function RootHeader() {
         <Link to="/">
           <SearchIcon className="mr-1 h-5 w-5" />
           Search
+        </Link>
+      </li>
+      <li className="d-menu-item">
+        <Link to="/actions/friends">
+          <UsersIcon className="mr-1 h-5 w-5" />
+          Friends
         </Link>
       </li>
     </ul>

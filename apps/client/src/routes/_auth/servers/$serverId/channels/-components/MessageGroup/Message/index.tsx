@@ -9,10 +9,11 @@ import MessageEditor from "./Editor";
 
 interface MessageProps {
   variant: "first" | "rest";
+  isAuthor: boolean;
   data: MessageGroup["messages"][number];
 }
 
-export default function Message({ data, variant }: MessageProps) {
+export default function Message({ data, variant, isAuthor }: MessageProps) {
   const queryClient = useQueryClient();
   const router = useRouter();
   const [mode, setMode] = useState<"read" | "edit">("read");
@@ -52,6 +53,7 @@ export default function Message({ data, variant }: MessageProps) {
         )}
         <MessageGroupPopup
           disabled={deleteMessageMutation.isPending}
+          isAuthor={isAuthor}
           onEdit={() => {
             setMode("edit");
           }}
@@ -89,6 +91,7 @@ export default function Message({ data, variant }: MessageProps) {
       )}
       <MessageGroupPopup
         disabled={deleteMessageMutation.isPending}
+        isAuthor={isAuthor}
         onEdit={() => {
           setMode("edit");
         }}

@@ -2,9 +2,15 @@ interface AvatarProps {
   name: string;
   src: string | null;
   size?: "sm" | "md" | "lg" | "xl";
+  className?: string;
 }
 
-export default function Avatar({ name, src, size = "md" }: AvatarProps) {
+export default function Avatar({
+  name,
+  src,
+  size = "md",
+  className,
+}: AvatarProps) {
   const sizeClass = {
     sm: "h-8 w-8",
     md: "h-10 w-10",
@@ -13,7 +19,7 @@ export default function Avatar({ name, src, size = "md" }: AvatarProps) {
   }[size];
 
   return (
-    <article className="d-avatar d-avatar-placeholder">
+    <div className={`d-avatar d-avatar-placeholder ${className}`}>
       <div className={`bg-primary ${sizeClass} rounded-full`}>
         {src ? (
           <img src={src} alt="Avatar Image" />
@@ -23,6 +29,6 @@ export default function Avatar({ name, src, size = "md" }: AvatarProps) {
           </span>
         )}
       </div>
-    </article>
+    </div>
   );
 }
