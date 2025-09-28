@@ -18,9 +18,9 @@ import { Route as AuthSettingsIndexRouteImport } from './routes/_auth/settings/i
 import { Route as AuthSettingsProfileRouteImport } from './routes/_auth/settings/profile'
 import { Route as AuthSettingsAccountRouteImport } from './routes/_auth/settings/account'
 import { Route as AuthActionsServersRouteImport } from './routes/_auth/actions/servers'
-import { Route as AuthActionsFriendsRouteImport } from './routes/_auth/actions/friends'
 import { Route as AuthServersServerIdRouteRouteImport } from './routes/_auth/servers/$serverId/route'
 import { Route as AuthServersServerIdIndexRouteImport } from './routes/_auth/servers/$serverId/index'
+import { Route as AuthActionsFriendsIndexRouteImport } from './routes/_auth/actions/friends/index'
 import { Route as AuthServersServerIdSettingsIndexRouteImport } from './routes/_auth/servers/$serverId/settings/index'
 import { Route as AuthServersServerIdChannelsCreateRouteImport } from './routes/_auth/servers/$serverId/channels/create'
 import { Route as AuthServersServerIdChannelsChannelIdRouteImport } from './routes/_auth/servers/$serverId/channels/$channelId'
@@ -72,11 +72,6 @@ const AuthActionsServersRoute = AuthActionsServersRouteImport.update({
   path: '/actions/servers',
   getParentRoute: () => AuthRoute,
 } as any)
-const AuthActionsFriendsRoute = AuthActionsFriendsRouteImport.update({
-  id: '/actions/friends',
-  path: '/actions/friends',
-  getParentRoute: () => AuthRoute,
-} as any)
 const AuthServersServerIdRouteRoute =
   AuthServersServerIdRouteRouteImport.update({
     id: '/servers/$serverId',
@@ -89,6 +84,11 @@ const AuthServersServerIdIndexRoute =
     path: '/',
     getParentRoute: () => AuthServersServerIdRouteRoute,
   } as any)
+const AuthActionsFriendsIndexRoute = AuthActionsFriendsIndexRouteImport.update({
+  id: '/actions/friends/',
+  path: '/actions/friends/',
+  getParentRoute: () => AuthRoute,
+} as any)
 const AuthServersServerIdSettingsIndexRoute =
   AuthServersServerIdSettingsIndexRouteImport.update({
     id: '/settings/',
@@ -132,11 +132,11 @@ export interface FileRoutesByFullPath {
   '/account/forgot-password': typeof AccountForgotPasswordRoute
   '/': typeof AuthIndexRoute
   '/servers/$serverId': typeof AuthServersServerIdRouteRouteWithChildren
-  '/actions/friends': typeof AuthActionsFriendsRoute
   '/actions/servers': typeof AuthActionsServersRoute
   '/settings/account': typeof AuthSettingsAccountRoute
   '/settings/profile': typeof AuthSettingsProfileRoute
   '/settings': typeof AuthSettingsIndexRoute
+  '/actions/friends': typeof AuthActionsFriendsIndexRoute
   '/servers/$serverId/': typeof AuthServersServerIdIndexRoute
   '/servers/$serverId/channels/$channelId': typeof AuthServersServerIdChannelsChannelIdRouteWithChildren
   '/servers/$serverId/channels/create': typeof AuthServersServerIdChannelsCreateRoute
@@ -150,11 +150,11 @@ export interface FileRoutesByTo {
   '/about': typeof AboutRoute
   '/account/forgot-password': typeof AccountForgotPasswordRoute
   '/': typeof AuthIndexRoute
-  '/actions/friends': typeof AuthActionsFriendsRoute
   '/actions/servers': typeof AuthActionsServersRoute
   '/settings/account': typeof AuthSettingsAccountRoute
   '/settings/profile': typeof AuthSettingsProfileRoute
   '/settings': typeof AuthSettingsIndexRoute
+  '/actions/friends': typeof AuthActionsFriendsIndexRoute
   '/servers/$serverId': typeof AuthServersServerIdIndexRoute
   '/servers/$serverId/channels/create': typeof AuthServersServerIdChannelsCreateRoute
   '/servers/$serverId/settings': typeof AuthServersServerIdSettingsIndexRoute
@@ -170,11 +170,11 @@ export interface FileRoutesById {
   '/account/forgot-password': typeof AccountForgotPasswordRoute
   '/_auth/': typeof AuthIndexRoute
   '/_auth/servers/$serverId': typeof AuthServersServerIdRouteRouteWithChildren
-  '/_auth/actions/friends': typeof AuthActionsFriendsRoute
   '/_auth/actions/servers': typeof AuthActionsServersRoute
   '/_auth/settings/account': typeof AuthSettingsAccountRoute
   '/_auth/settings/profile': typeof AuthSettingsProfileRoute
   '/_auth/settings/': typeof AuthSettingsIndexRoute
+  '/_auth/actions/friends/': typeof AuthActionsFriendsIndexRoute
   '/_auth/servers/$serverId/': typeof AuthServersServerIdIndexRoute
   '/_auth/servers/$serverId/channels/$channelId': typeof AuthServersServerIdChannelsChannelIdRouteWithChildren
   '/_auth/servers/$serverId/channels/create': typeof AuthServersServerIdChannelsCreateRoute
@@ -191,11 +191,11 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/'
     | '/servers/$serverId'
-    | '/actions/friends'
     | '/actions/servers'
     | '/settings/account'
     | '/settings/profile'
     | '/settings'
+    | '/actions/friends'
     | '/servers/$serverId/'
     | '/servers/$serverId/channels/$channelId'
     | '/servers/$serverId/channels/create'
@@ -209,11 +209,11 @@ export interface FileRouteTypes {
     | '/about'
     | '/account/forgot-password'
     | '/'
-    | '/actions/friends'
     | '/actions/servers'
     | '/settings/account'
     | '/settings/profile'
     | '/settings'
+    | '/actions/friends'
     | '/servers/$serverId'
     | '/servers/$serverId/channels/create'
     | '/servers/$serverId/settings'
@@ -228,11 +228,11 @@ export interface FileRouteTypes {
     | '/account/forgot-password'
     | '/_auth/'
     | '/_auth/servers/$serverId'
-    | '/_auth/actions/friends'
     | '/_auth/actions/servers'
     | '/_auth/settings/account'
     | '/_auth/settings/profile'
     | '/_auth/settings/'
+    | '/_auth/actions/friends/'
     | '/_auth/servers/$serverId/'
     | '/_auth/servers/$serverId/channels/$channelId'
     | '/_auth/servers/$serverId/channels/create'
@@ -313,13 +313,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthActionsServersRouteImport
       parentRoute: typeof AuthRoute
     }
-    '/_auth/actions/friends': {
-      id: '/_auth/actions/friends'
-      path: '/actions/friends'
-      fullPath: '/actions/friends'
-      preLoaderRoute: typeof AuthActionsFriendsRouteImport
-      parentRoute: typeof AuthRoute
-    }
     '/_auth/servers/$serverId': {
       id: '/_auth/servers/$serverId'
       path: '/servers/$serverId'
@@ -333,6 +326,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/servers/$serverId/'
       preLoaderRoute: typeof AuthServersServerIdIndexRouteImport
       parentRoute: typeof AuthServersServerIdRouteRoute
+    }
+    '/_auth/actions/friends/': {
+      id: '/_auth/actions/friends/'
+      path: '/actions/friends'
+      fullPath: '/actions/friends'
+      preLoaderRoute: typeof AuthActionsFriendsIndexRouteImport
+      parentRoute: typeof AuthRoute
     }
     '/_auth/servers/$serverId/settings/': {
       id: '/_auth/servers/$serverId/settings/'
@@ -438,21 +438,21 @@ const AuthServersServerIdRouteRouteWithChildren =
 interface AuthRouteChildren {
   AuthIndexRoute: typeof AuthIndexRoute
   AuthServersServerIdRouteRoute: typeof AuthServersServerIdRouteRouteWithChildren
-  AuthActionsFriendsRoute: typeof AuthActionsFriendsRoute
   AuthActionsServersRoute: typeof AuthActionsServersRoute
   AuthSettingsAccountRoute: typeof AuthSettingsAccountRoute
   AuthSettingsProfileRoute: typeof AuthSettingsProfileRoute
   AuthSettingsIndexRoute: typeof AuthSettingsIndexRoute
+  AuthActionsFriendsIndexRoute: typeof AuthActionsFriendsIndexRoute
 }
 
 const AuthRouteChildren: AuthRouteChildren = {
   AuthIndexRoute: AuthIndexRoute,
   AuthServersServerIdRouteRoute: AuthServersServerIdRouteRouteWithChildren,
-  AuthActionsFriendsRoute: AuthActionsFriendsRoute,
   AuthActionsServersRoute: AuthActionsServersRoute,
   AuthSettingsAccountRoute: AuthSettingsAccountRoute,
   AuthSettingsProfileRoute: AuthSettingsProfileRoute,
   AuthSettingsIndexRoute: AuthSettingsIndexRoute,
+  AuthActionsFriendsIndexRoute: AuthActionsFriendsIndexRoute,
 }
 
 const AuthRouteWithChildren = AuthRoute._addFileChildren(AuthRouteChildren)

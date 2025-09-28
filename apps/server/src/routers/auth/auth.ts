@@ -99,4 +99,54 @@ export const authRouter = router({
     });
     return servers;
   }),
+  friends: protectedProcedure.query(async ({ ctx: { prisma, user } }) => {
+    const friends = await prisma.profile.findMany({
+      where: {
+        user: {
+          OR: [
+            {
+              receivedFriendRequests: {
+                some: { senderId: user.id, status: "ACCEPTED" },
+              },
+            },
+            {
+              sentFriendRequests: {
+                some: { recipientId: user.id, status: "ACCEPTED" },
+              },
+            },
+          ],
+        },
+      },
+    });
+    return friends;
+  }),
+  pendingFriendRequests: protectedProcedure.query(
+    async ({ ctx: { prisma, user } }) => {
+      const [received, sent] = await Promise.all([
+        prisma.profile.findMany({
+          where: {
+            user: {
+              sentFriendRequests: {
+                some: { recipientId: user.id, status: "PENDING" },
+              },
+            },
+          },
+        }),
+        prisma.profile.findMany({
+          where: {
+            user: {
+              receivedFriendRequests: {
+                some: { senderId: user.id, status: "PENDING" },
+              },
+            },
+          },
+        }),
+      ]);
+
+      return {
+        received,
+        sent,
+      };
+    },
+  ),
 });

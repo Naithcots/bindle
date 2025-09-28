@@ -18,7 +18,6 @@ export default function NoServers() {
         </Link>
         <div className="d-divider">OR</div>
         <Link
-          disabled
           to="/actions/friends"
           className="d-btn d-btn-accent w-full max-w-48"
         >

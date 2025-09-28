@@ -15,6 +15,7 @@ export const usersRouter = router({
           user: {
             select: {
               receivedFriendRequests: { where: { senderId: user.id }, take: 1 },
+              sentFriendRequests: { where: { recipientId: user.id }, take: 1 },
             },
           },
         },
@@ -23,7 +24,15 @@ export const usersRouter = router({
       const response = profiles.map(({ user, ...rest }) => ({
         ...rest,
         meta: {
-          friends: user.receivedFriendRequests[0] ?? null,
+          isFriend:
+            user.receivedFriendRequests.some((f) => f.status === "ACCEPTED") ||
+            user.sentFriendRequests.some((f) => f.status === "ACCEPTED"),
+          requestSent: user.receivedFriendRequests.some(
+            (f) => f.status === "PENDING",
+          ),
+          requestReceived: user.sentFriendRequests.some(
+            (f) => f.status === "PENDING",
+          ),
         },
       }));
 
@@ -46,5 +55,52 @@ export const usersRouter = router({
           message: "Friend request already sent",
         });
       }
+    }),
+  cancelFriendRequest: protectedProcedure
+    .input(z.object({ userId: z.string() }))
+    .mutation(async ({ input: { userId }, ctx: { prisma, user } }) => {
+      await prisma.friend.deleteMany({
+        where: {
+          senderId: user.id,
+          recipientId: userId,
+          status: "PENDING",
+        },
+      });
+    }),
+  acceptFriendRequest: protectedProcedure
+    .input(z.object({ senderId: z.string() }))
+    .mutation(async ({ input: { senderId }, ctx: { prisma, user } }) => {
+      await prisma.friend.updateMany({
+        where: {
+          senderId: senderId,
+          recipientId: user.id,
+          status: "PENDING",
+        },
+        data: { status: "ACCEPTED" },
+      });
+    }),
+  rejectFriendRequest: protectedProcedure
+    .input(z.object({ senderId: z.string() }))
+    .mutation(async ({ input: { senderId }, ctx: { prisma, user } }) => {
+      await prisma.friend.updateMany({
+        where: {
+          senderId: senderId,
+          recipientId: user.id,
+          status: "PENDING",
+        },
+        data: { status: "REJECTED" },
+      });
+    }),
+  removeFriend: protectedProcedure
+    .input(z.object({ userId: z.string() }))
+    .mutation(async ({ input: { userId }, ctx: { prisma, user } }) => {
+      await prisma.friend.deleteMany({
+        where: {
+          OR: [
+            { senderId: user.id, recipientId: userId },
+            { senderId: userId, recipientId: user.id },
+          ],
+        },
+      });
     }),
 });

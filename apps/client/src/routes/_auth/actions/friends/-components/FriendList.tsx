@@ -1,0 +1,44 @@
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { trpcQuery } from "../../../../../../lib/trpc";
+import FriendCard from "./FriendCard";
+
+export default function FriendList() {
+  const friendsQuery = useQuery(trpcQuery.auth.friends.queryOptions());
+
+  const removeFriendMutation = useMutation(
+    trpcQuery.users.removeFriend.mutationOptions({
+      onSuccess: () => {
+        friendsQuery.refetch();
+      },
+    }),
+  );
+
+  return (
+    <section className="mt-4">
+      <h3 className="text-xl font-semibold">Friend List</h3>
+      {friendsQuery.data?.length === 0 && <p>No Friends added yet.</p>}
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
+        {friendsQuery.data?.map((profile) => (
+          <FriendCard
+            nickname={profile.nickname}
+            avatarUrl={profile.avatarUrl}
+            key={profile.id}
+          >
+            <button disabled className="d-btn d-btn-accent w-full">
+              Message
+            </button>
+            <button
+              disabled={removeFriendMutation.isPending}
+              onClick={() =>
+                removeFriendMutation.mutate({ userId: profile.userId })
+              }
+              className="d-btn d-btn-error w-full"
+            >
+              Remove
+            </button>
+          </FriendCard>
+        ))}
+      </div>
+    </section>
+  );
+}
