@@ -1,17 +1,22 @@
 import { ArrowDownIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { type MessageGroup as MessageGroupType } from "../$channelId.chat.index";
 import { useAuth } from "../../../../../../providers/auth/auth-context";
+import type { MessageGroup as TMessageGroup } from "../../../../../../types";
 import MessageGroup from "./MessageGroup";
 
 interface MessageListProps {
-  messageGroups: MessageGroupType[];
+  messageGroups: TMessageGroup[];
   onLoadMore: () => void;
+  actions?: {
+    afterEdit?: (messageId: string) => void;
+    afterRemove?: (messageId: string) => void;
+  };
 }
 
 export default function MessageList({
   messageGroups,
   onLoadMore,
+  actions,
 }: MessageListProps) {
   const { user } = useAuth();
   const ref = useRef<HTMLDivElement | null>(null);
@@ -120,6 +125,7 @@ export default function MessageList({
               avatarUrl: messageGroup.sender?.avatarUrl,
             }}
             createdAt={messageGroup.createdAt}
+            actions={actions}
           />
         ))}
       </section>

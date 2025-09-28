@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useState } from "react";
@@ -10,26 +10,22 @@ interface MessageEditorProps {
   };
   defaultValue: string;
   onCancel: () => void;
-  onSuccess: () => void;
+  afterUpdate?: (messageId: string) => void;
 }
 
 export default function MessageEditor({
   meta,
   defaultValue,
   onCancel,
-  onSuccess,
+  afterUpdate,
 }: MessageEditorProps) {
   const router = useRouter();
-  const queryClient = useQueryClient();
   const [value, setValue] = useState(defaultValue);
   const { error, isPending, mutate } = useMutation(
     trpcQuery.messages.update.mutationOptions({
       onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: trpcQuery.channels.messages.pathKey(),
-        });
+        afterUpdate?.(meta.messageId);
         router.invalidate();
-        onSuccess();
       },
     }),
   );

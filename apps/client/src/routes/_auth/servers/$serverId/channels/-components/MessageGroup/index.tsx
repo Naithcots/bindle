@@ -12,12 +12,17 @@ interface MessageGroupProps {
   };
   messages: MessageGroup["messages"];
   createdAt: string;
+  actions?: {
+    afterEdit?: (messageId: string) => void;
+    afterRemove?: (messageId: string) => void;
+  };
 }
 
 export default function MessageGroup({
   messages,
   sender,
   createdAt,
+  actions,
 }: MessageGroupProps) {
   const firstMessage = messages[0];
   const restMessages = messages.slice(1);
@@ -63,6 +68,7 @@ export default function MessageGroup({
             data={firstMessage}
             variant="first"
             isAuthor={sender.isOwner}
+            actions={actions}
           />
         </div>
       </div>
@@ -72,6 +78,7 @@ export default function MessageGroup({
           data={message}
           variant="rest"
           isAuthor={sender.isOwner}
+          actions={actions}
         />
       ))}
     </article>

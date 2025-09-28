@@ -165,7 +165,6 @@ function RouteComponent() {
         });
       }
     }
-
     return messageGroupList;
   }, [messagePagesQuery.data, pendingMessages]);
 
@@ -175,6 +174,10 @@ function RouteComponent() {
         <MessageList
           messageGroups={messageGroupList}
           onLoadMore={handleLoadMore}
+          actions={{
+            afterEdit: () => messagePagesQuery.refetch(),
+            afterRemove: () => messagePagesQuery.refetch(),
+          }}
         />
       </div>
       <section className="px-4 pb-4">

@@ -1,8 +1,8 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import type { MessageGroup } from "../../../$channelId.chat.index";
 import { trpcQuery } from "../../../../../../../../../lib/trpc";
+import type { MessageGroup } from "../../../../../../../../types";
 import { shortTime } from "../lib";
 import MessageGroupPopup from "../Popup";
 import MessageEditor from "./Editor";
@@ -11,10 +11,18 @@ interface MessageProps {
   variant: "first" | "rest";
   isAuthor: boolean;
   data: MessageGroup["messages"][number];
+  actions?: {
+    afterEdit?: (messageId: string) => void;
+    afterRemove?: (messageId: string) => void;
+  };
 }
 
-export default function Message({ data, variant, isAuthor }: MessageProps) {
-  const queryClient = useQueryClient();
+export default function Message({
+  data,
+  variant,
+  isAuthor,
+  actions,
+}: MessageProps) {
   const router = useRouter();
   const [mode, setMode] = useState<"read" | "edit">("read");
   const isEdited = data.createdAt !== data.updatedAt;
@@ -22,12 +30,8 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
   const deleteMessageMutation = useMutation(
     trpcQuery.messages.delete.mutationOptions({
       onSuccess: async () => {
-        await Promise.all([
-          queryClient.invalidateQueries({
-            queryKey: trpcQuery.channels.messages.pathKey(),
-          }),
-          router.invalidate(),
-        ]);
+        actions?.afterRemove?.(data.id);
+        router.invalidate();
       },
     }),
   );
@@ -48,7 +52,10 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
             meta={{ messageId: data.id }}
             defaultValue={data.content}
             onCancel={() => setMode("read")}
-            onSuccess={() => setMode("read")}
+            afterUpdate={() => {
+              actions?.afterEdit?.(data.id);
+              setMode("read");
+            }}
           />
         )}
         {data.type === "sent" && (
@@ -88,7 +95,10 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
           meta={{ messageId: data.id }}
           defaultValue={data.content}
           onCancel={() => setMode("read")}
-          onSuccess={() => setMode("read")}
+          afterUpdate={() => {
+            actions?.afterEdit?.(data.id);
+            setMode("read");
+          }}
         />
       )}
       {data.type === "sent" && (
