@@ -11,7 +11,7 @@ const Sidenav = () => {
   const { data } = useSuspenseQuery(trpcQuery.auth.servers.queryOptions());
 
   return (
-    <nav className="flex">
+    <nav className="bg-base-300 rounded-br-box flex">
       <div className="flex flex-col p-2">
         <HomeLink />
         <div className="d-divider mt-1 mb-2" />
@@ -24,7 +24,7 @@ const Sidenav = () => {
           <Link
             to="/actions/servers"
             onClick={toggleAppDrawer}
-            className="d-btn d-btn-circle h-12 w-12"
+            className="d-btn bg-base-100 hover:bg-success d-btn-circle h-12 w-12"
           >
             <PlusIcon />
           </Link>
