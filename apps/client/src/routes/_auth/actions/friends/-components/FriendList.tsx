@@ -1,9 +1,22 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { useNavigate } from "@tanstack/react-router";
 import { trpcQuery } from "../../../../../../lib/trpc";
 import FriendCard from "./FriendCard";
 
 export default function FriendList() {
+  const navigate = useNavigate();
   const friendsQuery = useQuery(trpcQuery.auth.friends.queryOptions());
+
+  const directMessageMutation = useMutation(
+    trpcQuery.conversations.upsertDirect.mutationOptions({
+      onSuccess: (data) => {
+        navigate({
+          to: "/conversations/$conversationId",
+          params: { conversationId: data.id },
+        });
+      },
+    }),
+  );
 
   const removeFriendMutation = useMutation(
     trpcQuery.users.removeFriend.mutationOptions({
@@ -24,7 +37,15 @@ export default function FriendList() {
             avatarUrl={profile.avatarUrl}
             key={profile.id}
           >
-            <button disabled className="d-btn d-btn-accent w-full">
+            <button
+              disabled={directMessageMutation.isPending}
+              onClick={() =>
+                directMessageMutation.mutate({
+                  recipientUserId: profile.userId,
+                })
+              }
+              className="d-btn d-btn-accent w-full"
+            >
               Message
             </button>
             <button

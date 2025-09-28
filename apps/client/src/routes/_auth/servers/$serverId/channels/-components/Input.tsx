@@ -1,27 +1,16 @@
-import { type ClientToServerMessage } from "@repo/types/ws";
 import { SendHorizontalIcon } from "lucide-react";
 import { useState } from "react";
 
-export default function MessageInput({
-  wsRef,
-  channelId,
-  addPendingMessage,
-}: {
-  wsRef: React.RefObject<WebSocket | null>;
-  channelId: string;
-  addPendingMessage: (tempId: string, content: string) => void;
-}) {
+interface MessageInputProps {
+  onSend: (content: string) => void;
+}
+
+export default function MessageInput({ onSend }: MessageInputProps) {
   const [input, setInput] = useState("");
 
   const handleSend = () => {
     if (input.trim().length === 0) return;
-    const tempId = Math.random().toString(36).substring(2, 5);
-    const data: ClientToServerMessage = {
-      type: "channel:message:send",
-      payload: { channelId, content: input, tempId },
-    };
-    wsRef?.current?.send(JSON.stringify(data));
-    addPendingMessage(tempId, input);
+    onSend(input);
     setInput("");
   };
 

@@ -1,0 +1,98 @@
+import { TRPCError } from "@trpc/server";
+import { z } from "zod";
+import { protectedProcedure, router } from "../trpc";
+
+export const conversationsRouter = router({
+  upsertDirect: protectedProcedure
+    .input(z.object({ recipientUserId: z.string() }))
+    .mutation(async ({ input: { recipientUserId }, ctx: { prisma, user } }) => {
+      const existing = await prisma.conversation.findFirst({
+        where: {
+          type: "DIRECT",
+          participants: {
+            every: {
+              id: { in: [user.id, recipientUserId] },
+            },
+          },
+        },
+      });
+
+      if (!existing) {
+        return prisma.conversation.create({
+          data: {
+            type: "DIRECT",
+            participants: {
+              connect: [{ id: user.id }, { id: recipientUserId }],
+            },
+          },
+        });
+      }
+
+      return existing;
+    }),
+  messages: protectedProcedure
+    .input(
+      z.object({
+        conversationId: z.string(),
+        cursor: z.string().nullable(),
+        limit: z.number().min(1).max(100).default(20),
+      }),
+    )
+    .query(
+      async ({
+        input: { conversationId, cursor, limit },
+        ctx: { user, prisma },
+      }) => {
+        const messages = await prisma.message.findMany({
+          where: {
+            conversationId,
+            conversation: {
+              participants: {
+                some: { id: user.id },
+              },
+            },
+          },
+          include: { author: { select: { profile: true } } },
+          orderBy: { createdAt: "desc" },
+          ...(cursor ? { cursor: { id: cursor } } : {}),
+          take: limit,
+          skip: cursor ? 1 : 0,
+        });
+        if (!messages) {
+          throw new TRPCError({
+            code: "UNAUTHORIZED",
+            message: "You are not a participant of this conversation.",
+          });
+        }
+
+        const formattedMessages = {
+          data: messages.map(({ author: { profile }, ...rest }) => {
+            return { sender: profile!, ...rest };
+          }),
+          nextCursor: messages.length < limit ? null : messages[limit - 1]?.id,
+        };
+
+        return formattedMessages;
+      },
+    ),
+  get: protectedProcedure
+    .input(z.string())
+    .query(async ({ input, ctx: { prisma, user } }) => {
+      const conversation = await prisma.conversation.findFirst({
+        where: {
+          id: input,
+          participants: {
+            some: { id: user.id },
+          },
+        },
+        include: { participants: { select: { id: true, profile: true } } },
+      });
+      if (!conversation) {
+        throw new TRPCError({
+          code: "NOT_FOUND",
+          message: "Conversation not found.",
+        });
+      }
+      return conversation;
+    }),
+});

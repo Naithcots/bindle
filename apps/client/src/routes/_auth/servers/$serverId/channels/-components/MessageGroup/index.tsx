@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import type { MessageGroup } from "../../$channelId.chat.index";
 import Avatar from "../../../../../../../components/avatar";
+import type { MessageGroup } from "../../../../../../../types";
 import { getFormattedDate, intervals } from "./lib";
 import Message from "./Message";
 
@@ -8,7 +8,7 @@ interface MessageGroupProps {
   sender: {
     isOwner: boolean;
     nickname: string;
-    avatarUrl?: string;
+    avatarUrl: string | null;
   };
   messages: MessageGroup["messages"];
   createdAt: string;
@@ -47,7 +47,6 @@ export default function MessageGroup({
     <article className="grid grid-cols-[4rem_1fr] gap-x-3">
       <div
         tabIndex={-1}
-        // onClick={(ev) => ev.currentTarget.focus()}
         className="hover:bg-base-200 focus:bg-base-200 group relative col-span-2 grid w-full grid-cols-subgrid items-center px-4 py-0.5"
       >
         <Avatar name={sender.nickname} src={sender.avatarUrl ?? null} />

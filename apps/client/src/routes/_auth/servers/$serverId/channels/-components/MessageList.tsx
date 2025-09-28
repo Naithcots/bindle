@@ -1,21 +1,16 @@
 import { ArrowDownIcon } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import {
-  type MessageGroup as MessageGroupType,
-  type PendingMessage,
-} from "../$channelId.chat.index";
+import { type MessageGroup as MessageGroupType } from "../$channelId.chat.index";
 import { useAuth } from "../../../../../../providers/auth/auth-context";
 import MessageGroup from "./MessageGroup";
 
 interface MessageListProps {
   messageGroups: MessageGroupType[];
-  pendingMessages: PendingMessage[];
   onLoadMore: () => void;
 }
 
 export default function MessageList({
   messageGroups,
-  pendingMessages,
   onLoadMore,
 }: MessageListProps) {
   const { user } = useAuth();
@@ -122,19 +117,9 @@ export default function MessageList({
             sender={{
               isOwner: messageGroup.authorId === user?.id,
               nickname: messageGroup.sender?.nickname ?? "?",
+              avatarUrl: messageGroup.sender?.avatarUrl,
             }}
             createdAt={messageGroup.createdAt}
-          />
-        ))}
-        {pendingMessages.map((msg, index) => (
-          <MessageGroup
-            key={msg.tempId}
-            messages={[{ ...msg, id: index.toString() }]}
-            sender={{
-              isOwner: true,
-              nickname: user?.profile.nickname ?? "You",
-            }}
-            createdAt={new Date().toISOString()}
           />
         ))}
       </section>

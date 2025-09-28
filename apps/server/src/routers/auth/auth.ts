@@ -149,4 +149,30 @@ export const authRouter = router({
       };
     },
   ),
+  conversations: protectedProcedure.query(async ({ ctx: { prisma, user } }) => {
+    const conversations = await prisma.conversation.findMany({
+      where: {
+        participants: {
+          some: { id: user.id },
+        },
+      },
+      orderBy: { updatedAt: "desc" },
+      include: {
+        participants: {
+          select: {
+            id: true,
+            profile: true,
+          },
+        },
+        _count: {
+          select: { messages: true, participants: true },
+        },
+      },
+    });
+
+    const direct = conversations.filter((c) => c.type === "DIRECT");
+    const group = conversations.filter((c) => c.type === "GROUP");
+
+    return { direct, group };
+  }),
 });

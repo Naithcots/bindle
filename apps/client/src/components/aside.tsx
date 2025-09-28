@@ -2,6 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { CogIcon, HouseIcon, SearchIcon, UsersIcon } from "lucide-react";
 import { trpcQuery } from "../../lib/trpc";
+import { useAuth } from "../providers/auth/auth-context";
 import { toggleAppDrawer } from "./drawer/lib";
 
 export default function Aside() {
@@ -78,13 +79,45 @@ function ServerHeader({ serverId }: { serverId: string }) {
 }
 
 function RootContent() {
+  const { user } = useAuth();
+  const { data } = useSuspenseQuery(
+    trpcQuery.auth.conversations.queryOptions(),
+  );
+
+  const isEmpty = data.direct.length === 0 && data.group.length === 0;
+
   return (
     <>
       <h2 className="mb-3 text-xs font-semibold uppercase opacity-75">
-        direct messages
+        conversations
       </h2>
       <div className="space-y-2 overflow-y-auto">
-        <p className="text-center text-xs">Inbox is empty!</p>
+        {isEmpty && <p className="text-center text-xs">Inbox is empty!</p>}
+        {data.direct.map(({ id, name, participants }) => {
+          const otherParticipant = participants.find((p) => p.id !== user?.id);
+          return (
+            <Link
+              to="/conversations/$conversationId"
+              params={{ conversationId: id }}
+              activeProps={{ className: "bg-primary text-primary-content" }}
+              className="bg-base-100 rounded-box block cursor-pointer px-3 py-2 font-semibold"
+              key={id}
+            >
+              {name ?? otherParticipant?.profile?.nickname ?? "Unknown"}
+            </Link>
+          );
+        })}
+        {data.group.map(({ id, name }) => (
+          <Link
+            to="/conversations/$conversationId"
+            params={{ conversationId: id }}
+            activeProps={{ className: "bg-primary text-primary-content" }}
+            className="bg-base-100 rounded-box block cursor-pointer px-3 py-2 font-semibold"
+            key={id}
+          >
+            {name ?? "New Group"}
+          </Link>
+        ))}
       </div>
     </>
   );

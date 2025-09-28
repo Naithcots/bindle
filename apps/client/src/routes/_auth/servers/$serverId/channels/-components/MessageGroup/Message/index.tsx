@@ -37,7 +37,7 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
       <div>
         {mode === "read" && (
           <p
-            className={`${deleteMessageMutation.isPending ? "opacity-50" : ""}`}
+            className={`${deleteMessageMutation.isPending || data.type === "pending" ? "opacity-50" : ""}`}
           >
             {data.content}
             {isEdited && <span className="text-xs opacity-50">(edited)</span>}
@@ -51,15 +51,17 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
             onSuccess={() => setMode("read")}
           />
         )}
-        <MessageGroupPopup
-          disabled={deleteMessageMutation.isPending}
-          isAuthor={isAuthor}
-          onEdit={() => {
-            setMode("edit");
-          }}
-          onDelete={() => deleteMessageMutation.mutate(data.id)}
-          onMore={() => {}}
-        />
+        {data.type === "sent" && (
+          <MessageGroupPopup
+            disabled={deleteMessageMutation.isPending}
+            isAuthor={isAuthor}
+            onEdit={() => {
+              setMode("edit");
+            }}
+            onDelete={() => deleteMessageMutation.mutate(data.id)}
+            onMore={() => {}}
+          />
+        )}
       </div>
     );
   }
@@ -75,7 +77,7 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
       {mode === "read" && (
         <p
           key={data.id}
-          className={`${deleteMessageMutation.isPending ? "opacity-50" : ""}`}
+          className={`${deleteMessageMutation.isPending || data.type === "pending" ? "opacity-50" : ""}`}
         >
           {data.content}
           {isEdited && <span className="text-xs opacity-50">(edited)</span>}
@@ -89,15 +91,17 @@ export default function Message({ data, variant, isAuthor }: MessageProps) {
           onSuccess={() => setMode("read")}
         />
       )}
-      <MessageGroupPopup
-        disabled={deleteMessageMutation.isPending}
-        isAuthor={isAuthor}
-        onEdit={() => {
-          setMode("edit");
-        }}
-        onDelete={() => deleteMessageMutation.mutate(data.id)}
-        onMore={() => {}}
-      />
+      {data.type === "sent" && (
+        <MessageGroupPopup
+          disabled={deleteMessageMutation.isPending}
+          isAuthor={isAuthor}
+          onEdit={() => {
+            setMode("edit");
+          }}
+          onDelete={() => deleteMessageMutation.mutate(data.id)}
+          onMore={() => {}}
+        />
+      )}
     </div>
   );
 }

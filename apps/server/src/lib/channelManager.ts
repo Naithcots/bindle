@@ -1,4 +1,7 @@
-import type { ServerToClientMessage } from "@repo/types/ws";
+import type {
+  ChannelMessagePayload,
+  ServerToClientMessage,
+} from "@repo/types/ws";
 import type WebSocket from "ws";
 
 class ChannelManager {
@@ -38,7 +41,7 @@ class ChannelManager {
     console.log("Unsubscribed from all channels.");
   }
 
-  broadcast(channelId: string, payload: ServerToClientMessage["payload"]) {
+  broadcast(channelId: string, payload: ChannelMessagePayload) {
     const data: ServerToClientMessage = {
       type: "channel:message:new",
       payload,
