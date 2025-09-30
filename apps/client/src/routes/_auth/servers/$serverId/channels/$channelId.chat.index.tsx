@@ -1,4 +1,5 @@
 import {
+  useMutation,
   useQueryClient,
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
@@ -57,7 +58,6 @@ function RouteComponent() {
   );
 
   const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([]);
-
   const addPendingMessage = (tempId: string, content: string) => {
     const now = new Date().toISOString();
     setPendingMessages((prev) => [
@@ -86,6 +86,10 @@ function RouteComponent() {
     setPendingMessages((prev) => prev.filter((msg) => msg.tempId !== tempId));
   };
 
+  const sendMessageMutation = useMutation(
+    trpcQuery.messages.create.mutationOptions(),
+  );
+
   const handleLoadMore = () => {
     const { hasNextPage, isFetchingNextPage, fetchNextPage } =
       messagePagesQuery;
@@ -94,47 +98,63 @@ function RouteComponent() {
     }
   };
 
-  const { emit } = useChat({
-    options: { type: "channel", channelId },
+  useChat({
+    options: { type: "channel", id: channelId },
     actions: {
-      onNewMessage: (newMsg) => {
-        removePendingMessage(newMsg.tempId);
-        queryClient.setQueryData(
-          trpcQuery.channels.messages.infiniteQueryKey({
-            channelId,
-            limit: MESSAGE_LIMIT,
-          }),
-          (old) => {
-            if (!old)
-              return {
-                pages: [
-                  {
-                    data: [{ ...newMsg.data }],
-                    nextCursor: newMsg.data.id,
-                  },
-                ],
-                pageParams: [null],
-              };
+      onMessage: (message) => {
+        switch (message.type) {
+          case "room:new-message": {
+            const { data: newMessage, tempId } = message.payload;
+            if (newMessage.authorId === user!.id) {
+              removePendingMessage(tempId);
+            }
+            queryClient.setQueryData(
+              trpcQuery.channels.messages.infiniteQueryKey({
+                channelId,
+                limit: MESSAGE_LIMIT,
+              }),
+              (old) => {
+                if (!old)
+                  return {
+                    pages: [
+                      {
+                        data: [newMessage],
+                        nextCursor: newMessage.id,
+                      },
+                    ],
+                    pageParams: [null],
+                  };
 
-            const exists = old.pages.some((page) =>
-              page.data.some((msg) => msg.id === newMsg.data.id),
-            );
-            if (exists) return old;
+                const exists = old.pages.some((page) =>
+                  page.data.some((msg) => msg.id === newMessage.id),
+                );
+                if (exists) return old;
 
-            let firstPage = old.pages[0];
-            firstPage.data = firstPage.data.filter(
-              (msg) => msg.id !== newMsg.data.id,
+                let firstPage = old.pages[0];
+                firstPage.data = firstPage.data.filter(
+                  (msg) => msg.id !== newMessage.id,
+                );
+                firstPage = {
+                  data: [newMessage, ...firstPage.data],
+                  nextCursor: firstPage.nextCursor,
+                };
+                return {
+                  pages: [firstPage, ...old.pages.slice(1)],
+                  pageParams: old.pageParams,
+                };
+              },
             );
-            firstPage = {
-              data: [{ ...newMsg.data }, ...firstPage.data],
-              nextCursor: firstPage.nextCursor,
-            };
-            return {
-              pages: [firstPage, ...old.pages.slice(1)],
-              pageParams: old.pageParams,
-            };
-          },
-        );
+            return;
+          }
+          case "room:update-message": {
+            messagePagesQuery.refetch();
+            return;
+          }
+          case "room:delete-message": {
+            messagePagesQuery.refetch();
+            return;
+          }
+        }
       },
     },
   });
@@ -142,13 +162,10 @@ function RouteComponent() {
   const handleSendMessage = (content: string) => {
     const tempId = Math.random().toString(36);
     addPendingMessage(tempId, content);
-    emit({
-      type: "channel:message:send",
-      payload: {
-        tempId,
-        channelId,
-        content,
-      },
+    sendMessageMutation.mutate({
+      meta: { type: "channel", id: channelId },
+      tempId,
+      content,
     });
   };
 
@@ -190,10 +207,10 @@ function RouteComponent() {
         <MessageList
           messageGroups={messageGroupList}
           onLoadMore={handleLoadMore}
-          actions={{
-            afterEdit: () => messagePagesQuery.refetch(),
-            afterRemove: () => messagePagesQuery.refetch(),
-          }}
+          // actions={{
+          //   afterEdit: () => messagePagesQuery.refetch(),
+          //   afterRemove: () => messagePagesQuery.refetch(),
+          // }}
         />
       </div>
       <section className="px-4 pb-4">

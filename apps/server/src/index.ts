@@ -1,12 +1,13 @@
 import cors from "@fastify/cors";
 import fastifyJwt from "@fastify/jwt";
+import ws from "@fastify/websocket";
 import {
   fastifyTRPCPlugin,
   type FastifyTRPCPluginOptions,
 } from "@trpc/server/adapters/fastify";
 import fastify from "fastify";
 import prisma from "./lib/prisma";
-import ws from "./plugins/ws";
+import wsPlugin from "./plugins/ws";
 import { appRouter, type AppRouter } from "./router";
 import { createContext } from "./trpc";
 
@@ -25,6 +26,8 @@ server.register(fastifyTRPCPlugin, {
     createContext,
   },
 } satisfies FastifyTRPCPluginOptions<AppRouter>);
+
+server.register(wsPlugin);
 
 (async () => {
   try {

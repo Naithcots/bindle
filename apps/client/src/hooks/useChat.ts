@@ -4,107 +4,68 @@ import type {
 } from "@repo/types/ws";
 import { useEffect, useRef } from "react";
 
-type ChannelChat = {
-  type: "channel";
-  channelId: string;
-};
-
-type ConversationChat = {
-  type: "conversation";
-  conversationId: string;
-};
-
-type ChatType = ChannelChat | ConversationChat;
-
 interface ChatHookProps {
-  options: ChatType;
+  options: { id: string; type: "channel" | "conversation" };
   actions: {
     onJoin?: () => void;
     onLeave?: () => void;
-    onNewMessage: (message: ServerToClientMessage["payload"]) => void;
+    onMessage: (message: ServerToClientMessage) => void;
   };
 }
 
 export default function useChat({ options, actions }: ChatHookProps) {
   const wsRef = useRef<WebSocket>(null);
 
-  const emit = (data: ClientToServerMessage) => {
-    wsRef.current?.send(JSON.stringify(data));
-  };
-
   useEffect(() => {
+    if (wsRef.current) return;
     const ws = new WebSocket(import.meta.env.VITE_WS_URL!);
-    wsRef.current = ws;
 
     ws.onopen = () => {
       console.log("WebSocket connection established");
+      wsRef.current = ws;
       actions.onJoin?.();
-      let data: ClientToServerMessage;
-      switch (options.type) {
-        case "channel":
-          data = {
-            type: "channel:join",
-            payload: {
-              channelId: options.channelId,
-              token: localStorage.getItem("token")!,
-            },
-          };
-          break;
-        case "conversation":
-          data = {
-            type: "conversation:join",
-            payload: {
-              conversationId: options.conversationId,
-              token: localStorage.getItem("token")!,
-            },
-          };
-          break;
-      }
+      const data: ClientToServerMessage = {
+        type: "room:join",
+        payload: {
+          type: options.type,
+          id: options.id,
+        },
+      };
       ws.send(JSON.stringify(data));
     };
 
     ws.onmessage = async (event) => {
       const data: ServerToClientMessage = JSON.parse(event.data);
       console.log("Message received:", data);
-      actions.onNewMessage(data.payload);
+      actions.onMessage(data);
     };
 
     ws.onclose = () => {
       console.log("WebSocket connection closed");
-      // const data: ClientToServerMessage = {
-      //   type: "channel:leave",
-      //   payload: { channelId },
-      // };
-      // ws.send(JSON.stringify(data));
+      wsRef.current = null;
     };
 
     ws.onerror = (error) => {
       console.error("WebSocket error:", error);
+      wsRef.current = null;
     };
 
     return () => {
       if (ws.readyState !== WebSocket.OPEN) return;
       console.log("WebSocket connection closing");
-      let data: ClientToServerMessage;
-      switch (options.type) {
-        case "channel":
-          data = {
-            type: "channel:leave",
-            payload: { channelId: options.channelId },
-          };
-          break;
-        case "conversation":
-          data = {
-            type: "conversation:leave",
-            payload: { conversationId: options.conversationId },
-          };
-          break;
-      }
+      const data: ClientToServerMessage = {
+        type: "room:leave",
+        payload: {
+          type: options.type,
+          id: options.id,
+        },
+      };
       actions.onLeave?.();
       ws.send(JSON.stringify(data));
       ws.close();
     };
-  }, [actions, options]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-  return { wsRef, emit };
+  return wsRef;
 }

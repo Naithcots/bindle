@@ -66,9 +66,11 @@ export const conversationsRouter = router({
         }
 
         const formattedMessages = {
-          data: messages.map(({ author: { profile }, ...rest }) => {
-            return { sender: profile!, ...rest };
-          }),
+          data: messages.map(
+            ({ author: { profile }, channelId, conversationId, ...rest }) => {
+              return { sender: profile!, ...rest };
+            },
+          ),
           nextCursor: messages.length < limit ? null : messages[limit - 1]?.id,
         };
 

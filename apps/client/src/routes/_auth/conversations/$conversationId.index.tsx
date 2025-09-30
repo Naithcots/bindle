@@ -1,4 +1,5 @@
 import {
+  useMutation,
   useQueryClient,
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
@@ -79,61 +80,78 @@ function RouteComponent() {
     }
   };
 
-  const { emit } = useChat({
-    options: { type: "conversation", conversationId },
+  useChat({
+    options: { type: "conversation", id: conversationId },
     actions: {
-      onNewMessage: (newMsg) => {
-        removePendingMessage(newMsg.tempId);
-        queryClient.setQueryData(
-          trpcQuery.conversations.messages.infiniteQueryKey({
-            conversationId,
-            limit: MESSAGE_LIMIT,
-          }),
-          (old) => {
-            if (!old)
-              return {
-                pages: [
-                  {
-                    data: [{ ...newMsg.data }],
-                    nextCursor: newMsg.data.id,
-                  },
-                ],
-                pageParams: [null],
-              };
+      onMessage: (message) => {
+        switch (message.type) {
+          case "room:new-message": {
+            const { data: newMessage, tempId } = message.payload;
+            if (newMessage.authorId === user!.id) {
+              removePendingMessage(tempId);
+            }
+            queryClient.setQueryData(
+              trpcQuery.conversations.messages.infiniteQueryKey({
+                conversationId,
+                limit: MESSAGE_LIMIT,
+              }),
+              (old) => {
+                if (!old)
+                  return {
+                    pages: [
+                      {
+                        data: [newMessage],
+                        nextCursor: newMessage.id,
+                      },
+                    ],
+                    pageParams: [null],
+                  };
 
-            const exists = old.pages.some((page) =>
-              page.data.some((msg) => msg.id === newMsg.data.id),
-            );
-            if (exists) return old;
+                const exists = old.pages.some((page) =>
+                  page.data.some((msg) => msg.id === newMessage.id),
+                );
+                if (exists) return old;
 
-            let firstPage = old.pages[0];
-            firstPage.data = firstPage.data.filter(
-              (msg) => msg.id !== newMsg.data.id,
+                let firstPage = old.pages[0];
+                firstPage.data = firstPage.data.filter(
+                  (msg) => msg.id !== newMessage.id,
+                );
+                firstPage = {
+                  data: [newMessage, ...firstPage.data],
+                  nextCursor: firstPage.nextCursor,
+                };
+                return {
+                  pages: [firstPage, ...old.pages.slice(1)],
+                  pageParams: old.pageParams,
+                };
+              },
             );
-            firstPage = {
-              data: [{ ...newMsg.data }, ...firstPage.data],
-              nextCursor: firstPage.nextCursor,
-            };
-            return {
-              pages: [firstPage, ...old.pages.slice(1)],
-              pageParams: old.pageParams,
-            };
-          },
-        );
+            return;
+          }
+          case "room:update-message": {
+            messagePagesQuery.refetch();
+            return;
+          }
+          case "room:delete-message": {
+            messagePagesQuery.refetch();
+            return;
+          }
+        }
       },
     },
   });
 
+  const sendMessageMutation = useMutation(
+    trpcQuery.messages.create.mutationOptions(),
+  );
+
   const handleSendMessage = (content: string) => {
     const tempId = Math.random().toString(36);
     addPendingMessage(tempId, content);
-    emit({
-      type: "conversation:message:send",
-      payload: {
-        tempId,
-        conversationId,
-        content,
-      },
+    sendMessageMutation.mutate({
+      meta: { type: "conversation", id: conversationId },
+      tempId,
+      content,
     });
   };
 

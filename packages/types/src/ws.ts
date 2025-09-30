@@ -1,58 +1,20 @@
-interface SendChannelMessage {
-  type: "channel:message:send";
+interface JoinRoom {
+  type: "room:join";
   payload: {
-    channelId: string;
-    content: string;
-    tempId: string;
+    type: "channel" | "conversation";
+    id: string;
   };
 }
 
-interface JoinChannel {
-  type: "channel:join";
+interface LeaveRoom {
+  type: "room:leave";
   payload: {
-    channelId: string;
-    token: string;
+    type: "channel" | "conversation";
+    id: string;
   };
 }
 
-interface LeaveChannel {
-  type: "channel:leave";
-  payload: {
-    channelId: string;
-  };
-}
-
-interface SendConversationMessage {
-  type: "conversation:message:send";
-  payload: {
-    conversationId: string;
-    content: string;
-    tempId: string;
-  };
-}
-
-interface JoinConversation {
-  type: "conversation:join";
-  payload: {
-    conversationId: string;
-    token: string;
-  };
-}
-
-interface LeaveConversation {
-  type: "conversation:leave";
-  payload: {
-    conversationId: string;
-  };
-}
-
-export type ClientToServerMessage =
-  | SendChannelMessage
-  | JoinChannel
-  | LeaveChannel
-  | SendConversationMessage
-  | JoinConversation
-  | LeaveConversation;
+export type ClientToServerMessage = JoinRoom | LeaveRoom;
 
 type MessageData = {
   id: string;
@@ -69,24 +31,14 @@ type MessageData = {
   };
 };
 
-export interface ChannelMessagePayload {
+export interface RoomMessagePayload {
   tempId: string;
-  data: MessageData & { channelId: string; conversationId: null };
+  data: MessageData;
 }
 
-export interface ConversationMessagePayload {
-  tempId: string;
-  data: MessageData & { conversationId: string; channelId: null };
+export interface RoomMessage {
+  type: "room:new-message" | "room:update-message" | "room:delete-message";
+  payload: RoomMessagePayload;
 }
 
-interface NewChannelMessage {
-  type: "channel:message:new";
-  payload: ChannelMessagePayload;
-}
-
-interface NewConversationMessage {
-  type: "conversation:message:new";
-  payload: ConversationMessagePayload;
-}
-
-export type ServerToClientMessage = NewChannelMessage | NewConversationMessage;
+export type ServerToClientMessage = RoomMessage;

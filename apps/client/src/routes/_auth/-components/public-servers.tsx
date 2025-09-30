@@ -2,7 +2,8 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { inferInput, inferOutput } from "@trpc/tanstack-react-query";
 import { AlertTriangleIcon, InfoIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { trpcQuery } from "../../../../lib/trpc";
 import Avatar from "../../../components/avatar";
 
@@ -21,6 +22,7 @@ export default function PublicServers({
   joined = undefined,
 }: PublicServersProps) {
   const [selectedServer, setSelectedServer] = useState<Server | null>(null);
+  const dialogRef = useRef<HTMLDialogElement>(null);
   const navigate = useNavigate();
 
   const { data: servers } = useSuspenseQuery(
@@ -33,7 +35,7 @@ export default function PublicServers({
 
   const showJoinConfirmModal = (server: Server) => {
     setSelectedServer(server);
-    (document.getElementById(MODAL_KEY) as HTMLDialogElement).showModal();
+    dialogRef.current?.showModal();
   };
 
   const joinServer = () => {
@@ -74,33 +76,36 @@ export default function PublicServers({
           </li>
         ))}
       </ul>
-      <dialog id={MODAL_KEY} className="d-modal">
-        <div className="d-modal-box">
-          <h3 className="text-lg font-bold">Join {selectedServer?.name}?</h3>
-          <p className="py-4">
-            Are you sure you want to join the server "{selectedServer?.name}"?
-          </p>
-          {joinServerMutation.isError && (
-            <div className="d-alert d-alert-error">
-              <AlertTriangleIcon />
-              An error occurred while joining the server. Please try again.
-            </div>
-          )}
-          <div className="d-modal-action">
-            <button
-              disabled={joinServerMutation.isPending}
-              onClick={joinServer}
-              className="d-btn d-btn-accent"
-            >
-              Join
-            </button>
+      {createPortal(
+        <dialog ref={dialogRef} id={MODAL_KEY} className="d-modal">
+          <div className="d-modal-box">
+            <h3 className="text-lg font-bold">Join {selectedServer?.name}?</h3>
+            <p className="py-4">
+              Are you sure you want to join the server "{selectedServer?.name}"?
+            </p>
+            {joinServerMutation.isError && (
+              <div className="d-alert d-alert-error">
+                <AlertTriangleIcon />
+                An error occurred while joining the server. Please try again.
+              </div>
+            )}
+            <div className="d-modal-action">
+              <button
+                disabled={joinServerMutation.isPending}
+                onClick={joinServer}
+                className="d-btn d-btn-accent"
+              >
+                Join
+              </button>
 
-            <form method="dialog">
-              <button className="d-btn d-btn-error">Cancel</button>
-            </form>
+              <form method="dialog">
+                <button className="d-btn d-btn-error">Cancel</button>
+              </form>
+            </div>
           </div>
-        </div>
-      </dialog>
+        </dialog>,
+        document.body,
+      )}
     </>
   );
 }
