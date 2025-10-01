@@ -8,6 +8,7 @@ import { createRouter } from "@tanstack/react-router";
 import { queryClient, trpcQuery } from "../lib/trpc";
 import { useAuth } from "./providers/auth/auth-context";
 import { AuthProvider } from "./providers/auth/auth-provider";
+import { WebsocketProvider } from "./providers/websocket/websocket-provider";
 import { routeTree } from "./routeTree.gen";
 
 const router = createRouter({
@@ -33,9 +34,11 @@ declare module "@tanstack/react-router" {
 export const App = () => {
   const auth = useAuth();
   return (
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} context={{ auth }} />
-    </QueryClientProvider>
+    <WebsocketProvider url={import.meta.env.VITE_WS_URL!}>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} context={{ auth }} />
+      </QueryClientProvider>
+    </WebsocketProvider>
   );
 };
 

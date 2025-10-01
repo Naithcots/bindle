@@ -1,5 +1,6 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useState } from "react";
+import Modal from "../../components/modal";
 import SignInForm from "./-components/sign-in-form";
 import SignUpForm from "./-components/sign-up-form";
 
@@ -19,7 +20,7 @@ function RouteComponent() {
 
   return (
     <main>
-      <dialog open id="modal_account" className="d-modal">
+      <Modal id="modal_account" open cancelable={false}>
         <div className="d-modal-box">
           <h3 className="mb-2 text-lg font-bold">Welcome to Bindle!</h3>
           {type === "sign-in" ? <SignInForm /> : <SignUpForm />}
@@ -31,7 +32,7 @@ function RouteComponent() {
             {type === "sign-in" ? "Sign Up" : "Sign In"}
           </button>
         </div>
-      </dialog>
+      </Modal>
     </main>
   );
 }

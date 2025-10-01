@@ -1,7 +1,9 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangleIcon, DoorOpenIcon, XIcon } from "lucide-react";
+import { useState } from "react";
 import { trpcQuery } from "../../../../../../lib/trpc";
+import Modal from "../../../../../components/modal";
 import { useAuth } from "../../../../../providers/auth/auth-context";
 
 export const Route = createFileRoute("/_auth/servers/$serverId/settings/")({
@@ -53,6 +55,8 @@ function OwnerZone() {
   const { serverId } = Route.useParams();
   const navigate = Route.useNavigate();
 
+  const [deleteServerDialogOpen, setDeleteServerDialogOpen] = useState(false);
+
   const { data } = useSuspenseQuery(
     trpcQuery.servers.get.queryOptions(serverId),
   );
@@ -70,18 +74,18 @@ function OwnerZone() {
       <ul>
         <li>
           <button
-            onClick={() =>
-              (
-                document.getElementById(MODAL_KEY) as HTMLDialogElement
-              ).showModal()
-            }
+            onClick={() => setDeleteServerDialogOpen(true)}
             className="d-btn d-btn-error"
           >
             <XIcon /> Delete Server
           </button>
         </li>
       </ul>
-      <dialog id={MODAL_KEY} className="d-modal">
+      <Modal
+        id={MODAL_KEY}
+        open={deleteServerDialogOpen}
+        onClose={() => setDeleteServerDialogOpen(false)}
+      >
         <div className="d-modal-box">
           <h3 className="text-lg font-bold">Delete {data.name}?</h3>
           <p className="py-4">
@@ -113,7 +117,7 @@ function OwnerZone() {
             </form>
           </div>
         </div>
-      </dialog>
+      </Modal>
     </section>
   );
 }

@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { EditIcon, TriangleAlertIcon } from "lucide-react";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { trpcQuery } from "../../../../../../../lib/trpc";
+import Modal from "../../../../../../components/modal";
 
 const DIALOG_ID = "update-channel-modal";
 
@@ -17,14 +18,14 @@ export default function UpdateChannelButton({
   channelId,
   channelName,
 }: UpdateChannelButtonProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
   const [channelNameInput, setChannelNameInput] = useState("");
+  const [updateChannelDialogOpen, setUpdateChannelDialogOpen] = useState(false);
   const router = useRouter();
   const queryClient = useQueryClient();
   const { error, isPending, mutate } = useMutation(
     trpcQuery.channels.update.mutationOptions({
       onSuccess: () => {
-        closeDialog();
+        setUpdateChannelDialogOpen(false);
         router.invalidate();
         queryClient.invalidateQueries({
           queryKey: trpcQuery.channels.get.queryKey(channelId),
@@ -36,29 +37,18 @@ export default function UpdateChannelButton({
     }),
   );
 
-  function showDialog() {
-    dialogRef.current?.showModal();
-  }
-
-  function closeDialog() {
-    dialogRef.current?.close();
-  }
-
   return (
     <span>
       <button
-        onClick={showDialog}
+        onClick={() => setUpdateChannelDialogOpen(true)}
         className="d-btn d-btn-accent d-btn-square d-btn-sm"
       >
         <EditIcon size={18} />
       </button>
-      <dialog
-        ref={dialogRef}
+      <Modal
         id={DIALOG_ID}
-        onCancel={(ev) => {
-          if (isPending) ev.preventDefault();
-        }}
-        className="d-modal"
+        open={updateChannelDialogOpen}
+        onClose={() => setUpdateChannelDialogOpen(false)}
       >
         <div className="d-modal-box">
           <h3 className="text-lg font-bold">Update Channel</h3>
@@ -103,7 +93,7 @@ export default function UpdateChannelButton({
               <button
                 type="button"
                 disabled={isPending}
-                onClick={closeDialog}
+                onClick={() => setUpdateChannelDialogOpen(false)}
                 className="d-btn"
               >
                 Cancel
@@ -111,7 +101,7 @@ export default function UpdateChannelButton({
             </div>
           </form>
         </div>
-      </dialog>
+      </Modal>
     </span>
   );
 }

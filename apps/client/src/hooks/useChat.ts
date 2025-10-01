@@ -2,7 +2,8 @@ import type {
   ClientToServerMessage,
   ServerToClientMessage,
 } from "@repo/types/ws";
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo } from "react";
+import { useWebsocket } from "../providers/websocket/websocket-context";
 
 interface ChatHookProps {
   options: { id: string; type: "channel" | "conversation" };
@@ -14,58 +15,41 @@ interface ChatHookProps {
 }
 
 export default function useChat({ options, actions }: ChatHookProps) {
-  const wsRef = useRef<WebSocket>(null);
+  const { subscribe, send } = useWebsocket();
+
+  const joinMessage: ClientToServerMessage = useMemo(
+    () => ({
+      type: "room:join",
+      payload: {
+        id: options.id,
+        type: options.type,
+      },
+    }),
+    [options.id, options.type],
+  );
+
+  const leaveMessage: ClientToServerMessage = useMemo(
+    () => ({
+      type: "room:leave",
+      payload: {
+        id: options.id,
+        type: options.type,
+      },
+    }),
+    [options.id, options.type],
+  );
 
   useEffect(() => {
-    if (wsRef.current) return;
-    const ws = new WebSocket(import.meta.env.VITE_WS_URL!);
+    send(joinMessage);
 
-    ws.onopen = () => {
-      console.log("WebSocket connection established");
-      wsRef.current = ws;
-      actions.onJoin?.();
-      const data: ClientToServerMessage = {
-        type: "room:join",
-        payload: {
-          type: options.type,
-          id: options.id,
-        },
-      };
-      ws.send(JSON.stringify(data));
-    };
-
-    ws.onmessage = async (event) => {
-      const data: ServerToClientMessage = JSON.parse(event.data);
-      console.log("Message received:", data);
+    const unsub = subscribe((ev) => {
+      const data = JSON.parse(ev.data);
       actions.onMessage(data);
-    };
-
-    ws.onclose = () => {
-      console.log("WebSocket connection closed");
-      wsRef.current = null;
-    };
-
-    ws.onerror = (error) => {
-      console.error("WebSocket error:", error);
-      wsRef.current = null;
-    };
+    });
 
     return () => {
-      if (ws.readyState !== WebSocket.OPEN) return;
-      console.log("WebSocket connection closing");
-      const data: ClientToServerMessage = {
-        type: "room:leave",
-        payload: {
-          type: options.type,
-          id: options.id,
-        },
-      };
-      actions.onLeave?.();
-      ws.send(JSON.stringify(data));
-      ws.close();
+      send(leaveMessage);
+      unsub();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  return wsRef;
+  }, [send, subscribe, actions, joinMessage, leaveMessage]);
 }

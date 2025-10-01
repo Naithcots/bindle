@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { TrashIcon, TriangleAlertIcon } from "lucide-react";
-import { useRef } from "react";
+import { useState } from "react";
 import { trpcQuery } from "../../../../../../../lib/trpc";
+import Modal from "../../../../../../components/modal";
 
 const DIALOG_ID = "remove-channel-modal";
 
@@ -18,12 +19,12 @@ export default function RemoveChannelButton({
   channelName,
 }: RemoveChannelButtonProps) {
   const router = useRouter();
-  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [removeChannelDialogOpen, setRemoveChannelDialogOpen] = useState(false);
   const queryClient = useQueryClient();
   const { error, isPending, mutate } = useMutation(
     trpcQuery.channels.remove.mutationOptions({
       onSuccess: async () => {
-        closeDialog();
+        setRemoveChannelDialogOpen(false);
         router.invalidate();
         queryClient.invalidateQueries({
           queryKey: trpcQuery.servers.channelList.queryKey({ serverId }),
@@ -36,29 +37,18 @@ export default function RemoveChannelButton({
     }),
   );
 
-  const showDialog = () => {
-    dialogRef.current?.showModal();
-  };
-
-  function closeDialog() {
-    dialogRef.current?.close();
-  }
-
   return (
     <span>
       <button
-        onClick={showDialog}
+        onClick={() => setRemoveChannelDialogOpen(true)}
         className="d-btn d-btn-error d-btn-square d-btn-sm"
       >
         <TrashIcon size={18} />
       </button>
-      <dialog
-        ref={dialogRef}
+      <Modal
         id={DIALOG_ID}
-        onCancel={(ev) => {
-          if (isPending) ev.preventDefault();
-        }}
-        className="d-modal"
+        open={removeChannelDialogOpen}
+        onClose={() => setRemoveChannelDialogOpen(false)}
       >
         <div className="d-modal-box">
           <h3 className="text-lg font-bold">Remove Channel</h3>
@@ -92,7 +82,7 @@ export default function RemoveChannelButton({
             </form>
           </div>
         </div>
-      </dialog>
+      </Modal>
     </span>
   );
 }
