@@ -9,6 +9,19 @@ datasource db {
   shadowDatabaseUrl = env("SHADOW_DATABASE_URL")
 }
 
+model File {
+  id             String    @id @default(nanoid())
+  s3Key          String    @unique
+  originalName   String
+  mimeType       String
+  size           Int
+  uploader       User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  uploaderId     String
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  profileAvatars Profile[]
+}
+
 model Post {
   id        String   @id @default(nanoid())
   title     String
@@ -74,12 +87,13 @@ model Server {
 }
 
 model Profile {
-  id        String  @id @default(nanoid())
-  nickname  String
-  bio       String  @default("")
-  avatarUrl String?
-  userId    String  @unique
-  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       String  @id @default(nanoid())
+  nickname String
+  bio      String  @default("")
+  avatarId String?
+  avatar   File?   @relation(fields: [avatarId], references: [id], onDelete: SetNull)
+  userId   String  @unique
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model User {
@@ -98,6 +112,7 @@ model User {
   conversations          Conversation[] @relation("ConversationParticipants")
   sentFriendRequests     Friend[]       @relation("FriendSender")
   receivedFriendRequests Friend[]       @relation("FriendRecipient")
+  files                  File[]
 }
 
 model Friend {

@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { getUrl } from "../lib/s3";
 import { protectedProcedure, router } from "../trpc";
 
 export const serversRouter = router({
@@ -54,7 +55,9 @@ export const serversRouter = router({
     .query(async ({ input, ctx: { user, prisma } }) => {
       const server = await prisma.server.findUnique({
         where: { id: input.serverId, members: { some: { id: user.id } } },
-        select: { members: { select: { profile: true } } },
+        select: {
+          members: { select: { profile: { include: { avatar: true } } } },
+        },
       });
       if (!server) {
         throw new TRPCError({
@@ -62,7 +65,20 @@ export const serversRouter = router({
           message: "You are not a member of this server.",
         });
       }
-      return server.members;
+
+      const membersWithAvatar = await Promise.all(
+        server.members.map(async (member) => {
+          const avatarKey = member.profile?.avatar?.s3Key;
+          let avatarUrl = null;
+          if (avatarKey) avatarUrl = await getUrl(avatarKey);
+          return {
+            ...member,
+            profile: { ...member.profile, avatarUrl },
+          };
+        }),
+      );
+
+      return membersWithAvatar;
     }),
   create: protectedProcedure
     .input(z.string().min(3))
