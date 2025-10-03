@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { broadcast } from "../lib/roomManager";
+import { getUrl } from "../lib/s3";
 import { protectedProcedure, router } from "../trpc";
 
 export const messagesRouter = router({
@@ -50,8 +51,25 @@ export const messagesRouter = router({
               ? { channelId: meta.id }
               : { conversationId: meta.id }),
           },
-          include: { author: { include: { profile: true } } },
+          include: {
+            author: {
+              include: {
+                profile: {
+                  select: {
+                    nickname: true,
+                    avatar: { select: { s3Key: true } },
+                  },
+                },
+              },
+            },
+          },
         });
+
+        let avatarUrl: string | null = null;
+        const avatarKey = profile?.avatar?.s3Key;
+        if (avatarKey) {
+          avatarUrl = await getUrl(avatarKey);
+        }
 
         broadcast({
           message: {
@@ -61,7 +79,7 @@ export const messagesRouter = router({
                 ...message,
                 createdAt: createdAt.toISOString(),
                 updatedAt: updatedAt.toISOString(),
-                sender: profile!,
+                sender: { nickname: profile!.nickname, avatarUrl },
               },
               tempId,
             },
@@ -92,8 +110,22 @@ export const messagesRouter = router({
         data: {
           content,
         },
-        include: { author: { include: { profile: true } } },
+        include: {
+          author: {
+            include: {
+              profile: {
+                select: { nickname: true, avatar: { select: { s3Key: true } } },
+              },
+            },
+          },
+        },
       });
+
+      let avatarUrl: string | null = null;
+      const avatarKey = profile?.avatar?.s3Key;
+      if (avatarKey) {
+        avatarUrl = await getUrl(avatarKey);
+      }
 
       broadcast({
         room: {
@@ -106,7 +138,7 @@ export const messagesRouter = router({
             tempId: "",
             data: {
               ...message,
-              sender: profile!,
+              sender: { nickname: profile!.nickname, avatarUrl },
               createdAt: createdAt.toISOString(),
               updatedAt: updatedAt.toISOString(),
             },
@@ -128,8 +160,22 @@ export const messagesRouter = router({
           id: input,
           authorId: user.id,
         },
-        include: { author: { include: { profile: true } } },
+        include: {
+          author: {
+            include: {
+              profile: {
+                select: { nickname: true, avatar: { select: { s3Key: true } } },
+              },
+            },
+          },
+        },
       });
+
+      let avatarUrl: string | null = null;
+      const avatarKey = profile?.avatar?.s3Key;
+      if (avatarKey) {
+        avatarUrl = await getUrl(avatarKey);
+      }
 
       broadcast({
         room: {
@@ -142,7 +188,7 @@ export const messagesRouter = router({
             tempId: "",
             data: {
               ...message,
-              sender: profile!,
+              sender: { nickname: profile!.nickname, avatarUrl },
               createdAt: createdAt.toISOString(),
               updatedAt: updatedAt.toISOString(),
             },

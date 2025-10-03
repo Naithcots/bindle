@@ -52,7 +52,7 @@ export default function MessageGroup({
     <article className="grid grid-cols-[4rem_1fr] gap-x-3">
       <div
         tabIndex={-1}
-        className="hover:bg-base-200 focus:bg-base-200 group relative col-span-2 grid w-full grid-cols-subgrid items-center px-4 py-0.5"
+        className="hover:bg-base-200 focus:bg-base-200 group relative col-span-2 grid w-full grid-cols-subgrid px-4 py-0.5"
       >
         <Avatar name={sender.nickname} src={sender.avatarUrl ?? null} />
         <div>

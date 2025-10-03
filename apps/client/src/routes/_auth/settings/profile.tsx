@@ -2,6 +2,7 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { type FormEventHandler } from "react";
 import { trpcQuery } from "../../../../lib/trpc";
+import uploadProfileAvatar from "../../../api/queries/uploadProfileAvatar";
 import Avatar from "../../../components/avatar";
 
 export const Route = createFileRoute("/_auth/settings/profile")({
@@ -17,19 +18,7 @@ function RouteComponent() {
   );
   const uploadAvatarMutation = useMutation({
     mutationKey: ["upload-avatar"],
-    mutationFn: async (formData: FormData) => {
-      const response = await fetch("http://localhost:8080/auth/avatar", {
-        method: "POST",
-        body: formData,
-        headers: {
-          authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
-      });
-      if (!response.ok) {
-        throw new Error("Failed to upload avatar");
-      }
-      return response.json();
-    },
+    mutationFn: uploadProfileAvatar,
     onSuccess: () => {
       currentUserQuery.refetch();
     },

@@ -40,12 +40,12 @@ export default function Message({
     return (
       <div>
         {mode === "read" && (
-          <p
+          <div
             className={`${deleteMessageMutation.isPending || data.type === "pending" ? "opacity-50" : ""}`}
           >
-            {data.content}
+            <div dangerouslySetInnerHTML={{ __html: data.content }} />
             {isEdited && <span className="text-xs opacity-50">(edited)</span>}
-          </p>
+          </div>
         )}
         {mode === "edit" && (
           <MessageEditor
@@ -82,13 +82,13 @@ export default function Message({
         {shortTime.format(new Date(data.createdAt))}
       </span>
       {mode === "read" && (
-        <p
+        <div
           key={data.id}
           className={`${deleteMessageMutation.isPending || data.type === "pending" ? "opacity-50" : ""}`}
         >
-          {data.content}
+          <div dangerouslySetInnerHTML={{ __html: data.content }} />
           {isEdited && <span className="text-xs opacity-50">(edited)</span>}
-        </p>
+        </div>
       )}
       {mode === "edit" && (
         <MessageEditor

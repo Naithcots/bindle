@@ -1,5 +1,5 @@
 import { ArrowDownIcon } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useAuth } from "../../../../../../providers/auth/auth-context";
 import type { MessageGroup as TMessageGroup } from "../../../../../../types";
 import MessageGroup from "./MessageGroup";
@@ -24,7 +24,7 @@ export default function MessageList({
   const lastMessageGroupInfo = useRef<{ id: string; count: number } | null>(
     null,
   );
-  const [isAtBottom, setIsAtBottom] = useState(true);
+  const isAtBottom = useRef(true);
   const [showScrollButton, setShowScrollButton] = useState(false);
 
   const scrollToNewest = (behavior: ScrollBehavior = "auto") => {
@@ -34,17 +34,9 @@ export default function MessageList({
     });
   };
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const latestMessageGroup = messageGroups[messageGroups.length - 1];
     if (!latestMessageGroup) return;
-
-    if (!lastMessageGroupInfo.current) {
-      lastMessageGroupInfo.current = {
-        id: latestMessageGroup?.id ?? "",
-        count: latestMessageGroup?.messages.length ?? 0,
-      };
-      return;
-    }
 
     // If new message has been added
     if (
@@ -55,7 +47,7 @@ export default function MessageList({
     ) {
       const isAuthor = latestMessageGroup?.authorId === user?.id;
 
-      if (isAtBottom) {
+      if (isAtBottom.current) {
         scrollToNewest("smooth");
       } else if (!isAuthor) {
         setShowScrollButton(true);
@@ -75,18 +67,16 @@ export default function MessageList({
       ref.current.scrollTop += heightDiff;
       scrollHeightTracker.current = null;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [messageGroups]);
+  }, [messageGroups, user?.id]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const container = ref.current;
     if (!container) return;
 
-    scrollToNewest("instant");
-
     const handleScroll = () => {
       const { scrollHeight, scrollTop, clientHeight } = container;
-      setIsAtBottom(scrollHeight - clientHeight - scrollTop < clientHeight / 4);
+      isAtBottom.current =
+        scrollHeight - clientHeight - scrollTop < clientHeight / 4;
 
       if (scrollHeight > clientHeight && scrollTop < 20) {
         scrollHeightTracker.current = scrollHeight;
@@ -98,8 +88,23 @@ export default function MessageList({
     return () => {
       container.removeEventListener("scroll", handleScroll);
     };
+  }, [onLoadMore]);
+
+  useEffect(() => {
+    scrollToNewest();
+
+    const latestMessageGroup = messageGroups[messageGroups.length - 1];
+    if (!latestMessageGroup) return;
+
+    if (!lastMessageGroupInfo.current) {
+      lastMessageGroupInfo.current = {
+        id: latestMessageGroup?.id ?? "",
+        count: latestMessageGroup?.messages.length ?? 0,
+      };
+      return;
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref]);
+  }, []);
 
   if (messageGroups.length === 0) {
     return (

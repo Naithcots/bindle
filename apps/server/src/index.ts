@@ -11,6 +11,7 @@ import prisma from "./lib/prisma";
 import wsPlugin from "./plugins/ws";
 import { appRouter, type AppRouter } from "./router";
 import { authRoutes } from "./routers/auth/auth";
+import { uploadsRoutes } from "./routers/uploads";
 import { createContext } from "./trpc";
 
 const server = fastify({ logger: true });
@@ -33,6 +34,7 @@ server.register(fastifyTRPCPlugin, {
 } satisfies FastifyTRPCPluginOptions<AppRouter>);
 
 server.register(authRoutes, { prefix: "/auth" });
+server.register(uploadsRoutes, { prefix: "/uploads" });
 
 server.register(wsPlugin);
 

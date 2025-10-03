@@ -1,8 +1,10 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
-import { useState } from "react";
+import { useRef } from "react";
+import type ReactQuill from "react-quill-new";
 import { trpcQuery } from "../../../../../../../../../lib/trpc";
+import QuillEditor from "../../QuillEditor";
 
 interface MessageEditorProps {
   meta: {
@@ -19,8 +21,8 @@ export default function MessageEditor({
   onCancel,
   afterUpdate,
 }: MessageEditorProps) {
+  const quillRef = useRef<ReactQuill | null>(null);
   const router = useRouter();
-  const [value, setValue] = useState(defaultValue);
   const { error, isPending, mutate } = useMutation(
     trpcQuery.messages.update.mutationOptions({
       onSuccess: () => {
@@ -30,9 +32,16 @@ export default function MessageEditor({
     }),
   );
 
+  const handleSubmit = () => {
+    if (!quillRef.current) return;
+    const content = quillRef.current.getEditorContents().toString();
+    mutate({ content, id: meta.messageId });
+  };
+
   return (
     <div className="space-y-2 pb-2">
-      <textarea
+      <QuillEditor ref={quillRef} defaultValue={defaultValue} />
+      {/* <textarea
         disabled={isPending}
         autoFocus
         value={value}
@@ -50,20 +59,15 @@ export default function MessageEditor({
           }
         }}
         className="d-textarea block w-full resize-y"
-      />
+      /> */}
       <span className="space-x-1">
         <button
-          disabled={
-            isPending ||
-            value.trim().length === 0 ||
-            value.trim() === defaultValue.trim()
-          }
-          onClick={() =>
-            mutate({
-              content: value,
-              id: meta.messageId,
-            })
-          }
+          // disabled={
+          //   isPending ||
+          //   value.trim().length === 0 ||
+          //   value.trim() === defaultValue.trim()
+          // }
+          onClick={handleSubmit}
           className="d-btn d-btn-square d-btn-success d-btn-xs"
         >
           <CheckIcon size={18} />

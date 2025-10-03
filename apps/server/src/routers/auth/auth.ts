@@ -191,7 +191,15 @@ export const authRouter = router({
 export const authRoutes: FastifyPluginAsync = async (fastify) => {
   await fastify.register(authContext);
 
-  fastify.post("/avatar", async (request, reply) => {
+  fastify.post<{
+    Reply: {
+      201: { url: string };
+      400: { error: string };
+      401: { error: string };
+      404: { error: string };
+      500: { error: string };
+    };
+  }>("/avatar", async (request, reply) => {
     if (!request.user) {
       return reply.status(401).send({ error: "Unauthorized" });
     }
@@ -278,7 +286,7 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       }
     }
 
-    const url = await getUrl(newAvatarKey);
-    return reply.send({ url });
+    const url = await getUrl(newAvatarKey)!;
+    return reply.status(201).send({ url });
   });
 };

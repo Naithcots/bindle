@@ -17,7 +17,7 @@ import type {
 import MessageInput from "./-components/Input";
 import MessageList from "./-components/MessageList";
 
-export const MESSAGE_LIMIT = 50;
+export const MESSAGE_LIMIT = 100;
 
 export const Route = createFileRoute(
   "/_auth/servers/$serverId/channels/$channelId/chat/",
@@ -53,6 +53,7 @@ function RouteComponent() {
           pageParams: [...data.pageParams].reverse(),
         }),
         getNextPageParam: (lastPage) => lastPage.nextCursor,
+        refetchOnWindowFocus: false,
       },
     ),
   );
@@ -73,11 +74,8 @@ function RouteComponent() {
         createdAt: now,
         authorId: user!.id,
         sender: {
-          id: user!.id,
           nickname: user!.profile.nickname,
-          bio: "",
           avatarUrl: user!.profile.avatarUrl,
-          userId: user!.id,
         },
       },
     ]);
