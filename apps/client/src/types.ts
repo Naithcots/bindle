@@ -23,10 +23,7 @@ export type MessageGroup = {
   messages: Message[];
   authorId: string;
   sender: {
-    id: string;
     nickname: string;
-    bio: string;
     avatarUrl: string | null;
-    userId: string;
   };
 };

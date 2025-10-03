@@ -1,5 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
+import { getUrl } from "../lib/s3";
 import { protectedProcedure, router } from "../trpc";
 
 export const channelsRouter = router({
@@ -53,30 +54,71 @@ export const channelsRouter = router({
         input: { channelId, cursor, limit },
         ctx: { user, prisma },
       }) => {
-        const messages = await prisma.message.findMany({
-          where: {
-            channelId,
-            channel: { server: { members: { some: { id: user.id } } } },
-          },
-          include: { author: { select: { profile: true } } },
-          orderBy: { createdAt: "desc" },
-          ...(cursor ? { cursor: { id: cursor } } : {}),
-          take: limit,
-          skip: cursor ? 1 : 0,
+        const membership = await prisma.server.findFirst({
+          where: { members: { some: { id: user.id } } },
         });
-        if (!messages) {
+
+        if (!membership) {
           throw new TRPCError({
             code: "UNAUTHORIZED",
             message: "You are not a member of this server.",
           });
         }
 
-        const formattedMessages = {
-          data: messages.map(
-            ({ author: { profile }, channelId, conversationId, ...rest }) => {
-              return { sender: profile!, ...rest };
+        const messages = await prisma.message.findMany({
+          where: {
+            channelId,
+            channel: { server: { members: { some: { id: user.id } } } },
+          },
+          include: {
+            author: {
+              select: {
+                profile: {
+                  select: {
+                    nickname: true,
+                    avatar: { select: { s3Key: true } },
+                  },
+                },
+              },
+            },
+          },
+          orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+          ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+          take: limit,
+        });
+
+        const avatarCache = new Map<string, string>();
+        const messagesData = await Promise.all(
+          messages.map(
+            async ({
+              author: { profile },
+              channelId,
+              conversationId,
+              ...rest
+            }) => {
+              const { nickname, avatar } = profile!;
+              const avatarKey = avatar?.s3Key;
+              let avatarUrl: string | null = null;
+
+              if (avatarKey) {
+                if (avatarCache.has(avatarKey)) {
+                  avatarUrl = avatarCache.get(avatarKey)!;
+                } else {
+                  const url = await getUrl(avatarKey);
+                  if (url) {
+                    avatarUrl = url;
+                    avatarCache.set(avatarKey, url);
+                  }
+                }
+              }
+
+              return { sender: { nickname, avatarUrl }, ...rest };
             },
           ),
+        );
+
+        const formattedMessages = {
+          data: messagesData,
           nextCursor: messages.length < limit ? null : messages[limit - 1]?.id,
         };
 
