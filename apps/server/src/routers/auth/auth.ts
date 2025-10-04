@@ -1,12 +1,10 @@
-import { DeleteObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import type { MultipartFile } from "@fastify/multipart";
 import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import type { FastifyPluginAsync } from "fastify";
-import { v7 } from "uuid";
 import authContext from "../../context/auth-context";
 import prisma from "../../lib/prisma";
-import { getUrl, s3 } from "../../lib/s3";
+import { uploadFile } from "../../lib/storage";
 import { protectedProcedure, publicProcedure, router } from "../../trpc";
 import { signInInput } from "./input/sign-in.input";
 import { signUpInput } from "./input/sign-up.input";
@@ -82,7 +80,7 @@ export const authRouter = router({
     const currentUser = await prisma.user.findUnique({
       where: { id: user.id },
       select: {
-        profile: { include: { avatar: true } },
+        profile: { include: { avatar: { select: { url: true } } } },
         id: true,
         email: true,
         _count: { select: { memberOf: true } },
@@ -93,14 +91,10 @@ export const authRouter = router({
       return null;
     }
 
-    const avatarKey = currentUser.profile.avatar?.s3Key;
-    let avatarUrl = null;
-    if (avatarKey) avatarUrl = await getUrl(avatarKey);
-
     const { _count, profile, ...rest } = currentUser;
     return {
       ...rest,
-      profile: { ...profile, avatarUrl },
+      profile,
       serverCount: _count.memberOf,
     };
   }),
@@ -217,76 +211,30 @@ export const authRoutes: FastifyPluginAsync = async (fastify) => {
       return reply.status(400).send({ error: "Invalid file upload" });
     }
 
-    const profile = await prisma.profile.findFirst({
-      where: { userId: request.user.id },
-      select: { avatar: { select: { s3Key: true } } },
-    });
-    if (!profile) {
-      return reply.status(404).send({ error: "Profile not found" });
-    }
-
-    const oldAvatarKey = profile.avatar?.s3Key ?? null;
-    const newAvatarKey = `avatars/${v7()}`;
-
+    let url: string;
     try {
-      await s3.send(
-        new PutObjectCommand({
-          Bucket: process.env.AWS_S3_BUCKET!,
-          Key: newAvatarKey,
-          Body: data,
-          ContentType: file.mimetype,
-        }),
-      );
-    } catch (err: unknown) {
-      request.log.error(`File upload error: ${err}`);
+      const response = await uploadFile(data, file.mimetype, file.filename);
+      url = response.url;
+    } catch {
       return reply
         .status(500)
         .send({ error: "Failed to upload to the storage" });
     }
 
-    try {
-      await prisma.profile.update({
-        where: { userId: request.user.id },
-        data: {
-          avatar: {
-            create: {
-              originalName: file.filename,
-              s3Key: newAvatarKey,
-              mimeType: file.mimetype,
-              size: data.byteLength,
-              uploader: { connect: { id: request.user.id } },
-            },
+    await prisma.profile.update({
+      where: { userId: request.user.id },
+      data: {
+        avatar: {
+          create: {
+            url,
+            mimeType: file.mimetype,
+            size: data.byteLength,
+            uploader: { connect: { id: request.user.id } },
           },
         },
-      });
-    } catch (err: unknown) {
-      request.log.error(`Failed to update avatar in the database: ${err}`);
-      await s3.send(
-        new DeleteObjectCommand({
-          Bucket: process.env.AWS_S3_BUCKET!,
-          Key: newAvatarKey,
-        }),
-      );
-      return reply.status(500).send({ error: "Failed to upload avatar" });
-    }
+      },
+    });
 
-    if (oldAvatarKey) {
-      try {
-        await s3.send(
-          new DeleteObjectCommand({
-            Bucket: process.env.AWS_S3_BUCKET!,
-            Key: oldAvatarKey,
-          }),
-        );
-        await prisma.file.delete({
-          where: { s3Key: oldAvatarKey },
-        });
-      } catch (err: unknown) {
-        request.log.error(`Failed to delete old avatar from storage: ${err}`);
-      }
-    }
-
-    const url = await getUrl(newAvatarKey)!;
     return reply.status(201).send({ url });
   });
 };

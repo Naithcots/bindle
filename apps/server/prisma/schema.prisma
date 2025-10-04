@@ -11,8 +11,7 @@ datasource db {
 
 model File {
   id             String    @id @default(nanoid())
-  s3Key          String    @unique
-  originalName   String
+  url            String    @unique
   mimeType       String
   size           Int
   uploader       User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)

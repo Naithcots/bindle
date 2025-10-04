@@ -1,6 +1,5 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { getUrl } from "../lib/s3";
 import { protectedProcedure, router } from "../trpc";
 
 export const channelsRouter = router({
@@ -76,7 +75,7 @@ export const channelsRouter = router({
                 profile: {
                   select: {
                     nickname: true,
-                    avatar: { select: { s3Key: true } },
+                    avatar: { select: { url: true } },
                   },
                 },
               },
@@ -87,7 +86,6 @@ export const channelsRouter = router({
           take: limit,
         });
 
-        const avatarCache = new Map<string, string>();
         const messagesData = await Promise.all(
           messages.map(
             async ({
@@ -97,21 +95,7 @@ export const channelsRouter = router({
               ...rest
             }) => {
               const { nickname, avatar } = profile!;
-              const avatarKey = avatar?.s3Key;
-              let avatarUrl: string | null = null;
-
-              if (avatarKey) {
-                if (avatarCache.has(avatarKey)) {
-                  avatarUrl = avatarCache.get(avatarKey)!;
-                } else {
-                  const url = await getUrl(avatarKey);
-                  if (url) {
-                    avatarUrl = url;
-                    avatarCache.set(avatarKey, url);
-                  }
-                }
-              }
-
+              const avatarUrl = avatar?.url || null;
               return { sender: { nickname, avatarUrl }, ...rest };
             },
           ),

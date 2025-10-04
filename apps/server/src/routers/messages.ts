@@ -1,7 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { broadcast } from "../lib/roomManager";
-import { getUrl } from "../lib/s3";
 import { protectedProcedure, router } from "../trpc";
 
 export const messagesRouter = router({
@@ -57,7 +56,7 @@ export const messagesRouter = router({
                 profile: {
                   select: {
                     nickname: true,
-                    avatar: { select: { s3Key: true } },
+                    avatar: { select: { url: true } },
                   },
                 },
               },
@@ -65,11 +64,7 @@ export const messagesRouter = router({
           },
         });
 
-        let avatarUrl: string | null = null;
-        const avatarKey = profile?.avatar?.s3Key;
-        if (avatarKey) {
-          avatarUrl = await getUrl(avatarKey);
-        }
+        const avatarUrl = profile?.avatar?.url || null;
 
         broadcast({
           message: {
@@ -114,18 +109,14 @@ export const messagesRouter = router({
           author: {
             include: {
               profile: {
-                select: { nickname: true, avatar: { select: { s3Key: true } } },
+                select: { nickname: true, avatar: { select: { url: true } } },
               },
             },
           },
         },
       });
 
-      let avatarUrl: string | null = null;
-      const avatarKey = profile?.avatar?.s3Key;
-      if (avatarKey) {
-        avatarUrl = await getUrl(avatarKey);
-      }
+      let avatarUrl = profile?.avatar?.url || null;
 
       broadcast({
         room: {
@@ -164,18 +155,14 @@ export const messagesRouter = router({
           author: {
             include: {
               profile: {
-                select: { nickname: true, avatar: { select: { s3Key: true } } },
+                select: { nickname: true, avatar: { select: { url: true } } },
               },
             },
           },
         },
       });
 
-      let avatarUrl: string | null = null;
-      const avatarKey = profile?.avatar?.s3Key;
-      if (avatarKey) {
-        avatarUrl = await getUrl(avatarKey);
-      }
+      const avatarUrl = profile?.avatar?.url || null;
 
       broadcast({
         room: {

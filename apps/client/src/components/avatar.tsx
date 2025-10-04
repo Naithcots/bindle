@@ -9,7 +9,7 @@ export default function Avatar({
   name,
   src,
   size = "md",
-  className,
+  className = "",
 }: AvatarProps) {
   const sizeClass = {
     sm: "h-8 w-8",

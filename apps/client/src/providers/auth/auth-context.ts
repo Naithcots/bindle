@@ -7,7 +7,9 @@ export type AuthUser = {
     nickname: string;
     id: string;
     bio: string;
-    avatarUrl: string | null;
+    avatar: {
+      url: string | null;
+    };
     userId: string;
   };
   serverCount: number;

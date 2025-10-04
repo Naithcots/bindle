@@ -75,7 +75,7 @@ function RouteComponent() {
         authorId: user!.id,
         sender: {
           nickname: user!.profile.nickname,
-          avatarUrl: user!.profile.avatarUrl,
+          avatarUrl: user!.profile.avatar.url,
         },
       },
     ]);

@@ -1,6 +1,5 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { getUrl } from "../lib/s3";
 import { protectedProcedure, router } from "../trpc";
 
 export const serversRouter = router({
@@ -68,9 +67,7 @@ export const serversRouter = router({
 
       const membersWithAvatar = await Promise.all(
         server.members.map(async (member) => {
-          const avatarKey = member.profile?.avatar?.s3Key;
-          let avatarUrl = null;
-          if (avatarKey) avatarUrl = await getUrl(avatarKey);
+          const avatarUrl = member.profile?.avatar?.url || null;
           return {
             ...member,
             profile: { ...member.profile, avatarUrl },

@@ -24,7 +24,7 @@ function RouteComponent() {
     },
   });
 
-  const avatarUrl = currentUserQuery.data?.profile?.avatarUrl;
+  const avatarUrl = currentUserQuery.data?.profile?.avatar?.url;
 
   const handleSubmit: FormEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();

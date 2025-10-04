@@ -62,7 +62,7 @@ function RouteComponent() {
           id: user!.id,
           nickname: user!.profile.nickname,
           bio: "",
-          avatarUrl: user!.profile.avatarUrl,
+          avatarUrl: user!.profile.avatar.url,
           userId: user!.id,
         },
       },
