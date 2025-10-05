@@ -1,13 +1,13 @@
 import type { MultipartFile } from "@fastify/multipart";
+import { prisma } from "@repo/db";
 import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import type { FastifyPluginAsync } from "fastify";
-import authContext from "../../context/auth-context";
-import prisma from "../../lib/prisma";
-import { uploadFile } from "../../lib/storage";
-import { protectedProcedure, publicProcedure, router } from "../../trpc";
-import { signInInput } from "./input/sign-in.input";
-import { signUpInput } from "./input/sign-up.input";
+import authContext from "../../context/auth-context.ts";
+import { uploadFile } from "../../lib/storage.ts";
+import { protectedProcedure, publicProcedure, router } from "../../trpc.ts";
+import { signInInput } from "./input/sign-in.input.ts";
+import { signUpInput } from "./input/sign-up.input.ts";
 
 export const authRouter = router({
   signUp: publicProcedure
@@ -47,7 +47,7 @@ export const authRouter = router({
     .mutation(async ({ input, ctx: { prisma, req } }) => {
       const { email, password: inputPassword } = input;
 
-      const user = await prisma.user.findUnique({
+      const userResult = await prisma.user.findUnique({
         where: { email },
         select: {
           profile: true,
@@ -58,25 +58,31 @@ export const authRouter = router({
         },
       });
 
-      if (
-        !user ||
-        !user.profile ||
-        !(await bcrypt.compare(inputPassword, user.password))
-      ) {
+      if (!userResult)
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "Invalid credentials.",
+        });
+
+      const { password, profile, ...user } = userResult;
+
+      if (!profile || !(await bcrypt.compare(inputPassword, password))) {
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: "Invalid credentials.",
         });
       }
 
-      const token = req.server.jwt.sign({ id: user.id }, { expiresIn: "7d" });
-      const { password, profile, _count, ...rest } = user;
+      const token = req.server.jwt.sign(
+        { id: userResult.id },
+        { expiresIn: "7d" },
+      );
       return {
-        user: { ...rest, profile, serverCount: _count.memberOf },
+        user: { ...user, profile, serverCount: user._count.memberOf },
         token,
       };
     }),
-  current: protectedProcedure.query(async ({ ctx: { req, prisma, user } }) => {
+  current: protectedProcedure.query(async ({ ctx: { prisma, user } }) => {
     const currentUser = await prisma.user.findUnique({
       where: { id: user.id },
       select: {

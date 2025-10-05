@@ -3,7 +3,7 @@ import type { FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
 import type { WebSocket } from "ws";
 import { z } from "zod";
-import { subscribe, unsubscribe, unsubscribeAll } from "../lib/roomManager";
+import { subscribe, unsubscribe, unsubscribeAll } from "../lib/roomManager.ts";
 
 const schema: z.ZodType<ClientToServerMessage> = z.object({
   type: z.enum(["room:join", "room:leave"]),
@@ -14,7 +14,7 @@ const schema: z.ZodType<ClientToServerMessage> = z.object({
 });
 
 const websocketPlugin: FastifyPluginAsync = async (fastify) => {
-  fastify.get("/", { websocket: true }, (socket: WebSocket, req) => {
+  fastify.get("/", { websocket: true }, (socket: WebSocket) => {
     socket.on("open", () => {
       fastify.log.info("WebSocket connection opened");
     });

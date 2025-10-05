@@ -1,7 +1,14 @@
 import { TRPCError } from "@trpc/server";
+import DOMPurify from "dompurify";
+import { JSDOM } from "jsdom";
 import { z } from "zod";
-import { broadcast } from "../lib/roomManager";
-import { protectedProcedure, router } from "../trpc";
+import { broadcast } from "../lib/roomManager.ts";
+import { protectedProcedure, router } from "../trpc.ts";
+
+const window = new JSDOM("").window;
+
+// @ts-expect-error DOMPurify types do not support passing a window instance
+const { sanitize } = DOMPurify(window);
 
 export const messagesRouter = router({
   create: protectedProcedure
@@ -18,7 +25,7 @@ export const messagesRouter = router({
     .mutation(
       async ({ input: { meta, tempId, content }, ctx: { prisma, user } }) => {
         switch (meta.type) {
-          case "channel":
+          case "channel": {
             const channel = await prisma.channel.findUnique({
               where: {
                 id: meta.id,
@@ -27,12 +34,14 @@ export const messagesRouter = router({
             });
             if (!channel) throw new TRPCError({ code: "NOT_FOUND" });
             break;
-          case "conversation":
+          }
+          case "conversation": {
             const conversation = await prisma.conversation.findUnique({
               where: { id: meta.id, participants: { some: { id: user.id } } },
             });
             if (!conversation) throw new TRPCError({ code: "NOT_FOUND" });
             break;
+          }
           default:
             throw new TRPCError({ code: "BAD_REQUEST" });
         }
@@ -44,7 +53,7 @@ export const messagesRouter = router({
           ...message
         } = await prisma.message.create({
           data: {
-            content,
+            content: sanitize(content),
             authorId: user.id,
             ...(meta.type === "channel"
               ? { channelId: meta.id }
@@ -116,8 +125,6 @@ export const messagesRouter = router({
         },
       });
 
-      let avatarUrl = profile?.avatar?.url || null;
-
       broadcast({
         room: {
           id: (message.channelId || message.conversationId)!,
@@ -129,7 +136,10 @@ export const messagesRouter = router({
             tempId: "",
             data: {
               ...message,
-              sender: { nickname: profile!.nickname, avatarUrl },
+              sender: {
+                nickname: profile!.nickname,
+                avatarUrl: profile?.avatar?.url || null,
+              },
               createdAt: createdAt.toISOString(),
               updatedAt: updatedAt.toISOString(),
             },

@@ -15,7 +15,8 @@ export default function MessageInput({ onSend }: MessageInputProps) {
     if (!quillRef.current) return;
     const editor = quillRef.current.getEditor();
 
-    if (editor.getText().trim().length === 0) return;
+    if (editor.getText().trim().length === 0 && editor.getLength() === 0)
+      return;
     const contents = quillRef.current.getEditorContents();
 
     quillRef.current.getEditor().setContents([]);

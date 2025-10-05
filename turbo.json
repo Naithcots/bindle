@@ -2,7 +2,16 @@
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
     "build": {
-      "outputs": ["dist/**"]
+      "dependsOn": ["^build", "^db:generate"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "outputs": ["dist/**"],
+      "env": [
+        "DATABASE_URL",
+        "SHADOW_DATABASE_URL",
+        "JWT_SECRET",
+        "STORAGE_API_KEY",
+        "STORAGE_URL"
+      ]
     },
     "check-types": {
       "dependsOn": ["^check-types"]
@@ -10,8 +19,22 @@
     "format": {
       "dependsOn": ["^format"]
     },
+    "lint": {
+      "dependsOn": ["^lint"]
+    },
     "dev": {
       "persistent": true,
+      "cache": false,
+      "dependsOn": ["^db:generate"]
+    },
+    "db:generate": {
+      "cache": false
+    },
+    "db:migrate": {
+      "cache": false,
+      "persistent": true
+    },
+    "db:deploy": {
       "cache": false
     }
   }

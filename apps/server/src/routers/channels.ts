@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../trpc";
+import { protectedProcedure, router } from "../trpc.ts";
 
 export const channelsRouter = router({
   get: protectedProcedure
@@ -87,18 +87,11 @@ export const channelsRouter = router({
         });
 
         const messagesData = await Promise.all(
-          messages.map(
-            async ({
-              author: { profile },
-              channelId,
-              conversationId,
-              ...rest
-            }) => {
-              const { nickname, avatar } = profile!;
-              const avatarUrl = avatar?.url || null;
-              return { sender: { nickname, avatarUrl }, ...rest };
-            },
-          ),
+          messages.map(async ({ author: { profile }, ...msg }) => {
+            const { nickname, avatar } = profile!;
+            const avatarUrl = avatar?.url || null;
+            return { sender: { nickname, avatarUrl }, ...msg };
+          }),
         );
 
         const formattedMessages = {

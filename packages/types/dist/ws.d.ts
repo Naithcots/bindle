@@ -19,6 +19,8 @@ type MessageData = {
     createdAt: string;
     updatedAt: string;
     authorId: string;
+    channelId: string | null;
+    conversationId: string | null;
     sender: {
         nickname: string;
         avatarUrl: string | null;

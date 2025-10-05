@@ -2,17 +2,17 @@ import cors from "@fastify/cors";
 import fastifyJwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import ws from "@fastify/websocket";
+import { prisma } from "@repo/db";
 import {
   fastifyTRPCPlugin,
   type FastifyTRPCPluginOptions,
 } from "@trpc/server/adapters/fastify";
 import fastify from "fastify";
-import prisma from "./lib/prisma";
-import wsPlugin from "./plugins/ws";
-import { appRouter, type AppRouter } from "./router";
-import { authRoutes } from "./routers/auth/auth";
-import { uploadsRoutes } from "./routers/uploads";
-import { createContext } from "./trpc";
+import wsPlugin from "./plugins/ws.ts";
+import { appRouter, type AppRouter } from "./router.ts";
+import { authRoutes } from "./routers/auth/auth.ts";
+import { uploadsRoutes } from "./routers/uploads.ts";
+import { createContext } from "./trpc.ts";
 
 const server = fastify({ logger: true });
 

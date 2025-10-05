@@ -60,9 +60,9 @@ function RouteComponent() {
         authorId: user!.id,
         sender: {
           id: user!.id,
-          nickname: user!.profile.nickname,
+          nickname: user!.profile?.nickname,
           bio: "",
-          avatarUrl: user!.profile.avatar.url,
+          avatarUrl: user!.profile?.avatar?.url,
           userId: user!.id,
         },
       },

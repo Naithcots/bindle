@@ -1,10 +1,10 @@
-import { authRouter } from "./routers/auth/auth";
-import { channelsRouter } from "./routers/channels";
-import { conversationsRouter } from "./routers/conversations";
-import { messagesRouter } from "./routers/messages";
-import { serversRouter } from "./routers/servers";
-import { usersRouter } from "./routers/users";
-import { router } from "./trpc";
+import { authRouter } from "./routers/auth/auth.ts";
+import { channelsRouter } from "./routers/channels.ts";
+import { conversationsRouter } from "./routers/conversations.ts";
+import { messagesRouter } from "./routers/messages.ts";
+import { serversRouter } from "./routers/servers.ts";
+import { usersRouter } from "./routers/users.ts";
+import { router } from "./trpc.ts";
 
 export const appRouter = router({
   auth: authRouter,
