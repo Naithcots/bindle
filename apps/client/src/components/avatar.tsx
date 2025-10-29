@@ -22,7 +22,7 @@ export default function Avatar({
     <div className={`d-avatar d-avatar-placeholder ${className}`}>
       <div className={`bg-primary ${sizeClass} rounded-full`}>
         {src ? (
-          <img src={src} alt="Avatar Image" />
+          <img src={src} alt="Avatar" />
         ) : (
           <span className="font-semibold">
             {name.substring(0, 2).toUpperCase()}

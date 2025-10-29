@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../trpc.ts";
+import { protectedProcedure, router } from "../../index.ts";
 
 export const conversationsRouter = router({
   upsertDirect: protectedProcedure
@@ -83,11 +83,17 @@ export const conversationsRouter = router({
         });
 
         const messagesData = await Promise.all(
-          messages.map(async ({ author, ...msg }) => {
-            const { nickname, avatar } = author.profile!;
-            const avatarUrl = avatar?.url || null;
-            return { sender: { nickname, avatarUrl }, ...msg };
-          }),
+          messages.map(
+            async ({
+              author: {
+                profile: { avatar, nickname },
+              },
+              ...msg
+            }) => {
+              const avatarUrl = avatar?.url || null;
+              return { sender: { nickname, avatarUrl }, ...msg };
+            },
+          ),
         );
 
         const formattedMessages = {

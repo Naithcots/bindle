@@ -60,7 +60,9 @@ export default function FriendSearch() {
           onChange={(e) => setInput(e.target.value)}
           className="d-input mt-1"
         />
-        <button className="d-btn d-btn-primary">Search</button>
+        <button type="button" className="d-btn d-btn-primary">
+          Search
+        </button>
       </span>
       <div className="mt-3 grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
         {searchProfilesQuery.isLoading && (
@@ -76,12 +78,13 @@ export default function FriendSearch() {
             key={profile.id}
           >
             {meta.isFriend ? (
-              <button disabled className="d-btn w-full">
+              <button type="button" disabled className="d-btn w-full">
                 Already Friends
               </button>
             ) : meta.requestReceived ? (
               <>
                 <button
+                  type="button"
                   disabled={
                     acceptRequestMutation.isPending ||
                     rejectRequestMutation.isPending
@@ -94,6 +97,7 @@ export default function FriendSearch() {
                   Accept
                 </button>
                 <button
+                  type="button"
                   disabled={
                     rejectRequestMutation.isPending ||
                     acceptRequestMutation.isPending
@@ -107,11 +111,12 @@ export default function FriendSearch() {
                 </button>
               </>
             ) : meta.requestSent ? (
-              <button disabled className="d-btn w-full">
+              <button type="button" disabled className="d-btn w-full">
                 Pending
               </button>
             ) : (
               <button
+                type="button"
                 disabled={sendRequestMutation.isPending}
                 onClick={() =>
                   sendRequestMutation.mutate({ userId: profile.userId })

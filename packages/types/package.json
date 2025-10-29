@@ -13,7 +13,6 @@
     "./ws": "./dist/ws.js"
   },
   "devDependencies": {
-    "@repo/eslint-config": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "eslint": "^9.37.0",
     "typescript": "^5.9.2"

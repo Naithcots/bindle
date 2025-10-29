@@ -4,7 +4,7 @@ import type { FastifyPluginAsync } from "fastify";
 import authContext from "../context/auth-context.ts";
 import { uploadFile } from "../lib/storage.ts";
 
-export const uploadsRoutes: FastifyPluginAsync = async (fastify) => {
+export const uploadsRouter: FastifyPluginAsync = async (fastify) => {
   fastify.register(authContext);
 
   fastify.post<{

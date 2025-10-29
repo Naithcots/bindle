@@ -34,6 +34,7 @@ function RouteComponent() {
         </li>
         <li>
           <button
+            type="button"
             onClick={() => {
               signOut();
               navigate({ to: "/account" });

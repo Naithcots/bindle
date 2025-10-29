@@ -62,6 +62,7 @@ export default function MessageEditor({
       /> */}
       <span className="space-x-1">
         <button
+          type="button"
           // disabled={
           //   isPending ||
           //   value.trim().length === 0 ||
@@ -73,6 +74,7 @@ export default function MessageEditor({
           <CheckIcon size={18} />
         </button>
         <button
+          type="button"
           disabled={isPending}
           onClick={onCancel}
           className="d-btn d-btn-square d-btn-error d-btn-xs"

@@ -34,10 +34,11 @@ export default function FriendList() {
         {friendsQuery.data?.map((profile) => (
           <FriendCard
             nickname={profile.nickname}
-            avatarUrl={profile.avatarUrl}
+            avatarUrl={null}
             key={profile.id}
           >
             <button
+              type="button"
               disabled={directMessageMutation.isPending}
               onClick={() =>
                 directMessageMutation.mutate({
@@ -49,6 +50,7 @@ export default function FriendList() {
               Message
             </button>
             <button
+              type="button"
               disabled={removeFriendMutation.isPending}
               onClick={() =>
                 removeFriendMutation.mutate({ userId: profile.userId })

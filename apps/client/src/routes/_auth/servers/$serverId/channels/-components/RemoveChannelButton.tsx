@@ -40,6 +40,7 @@ export default function RemoveChannelButton({
   return (
     <span>
       <button
+        type="button"
         onClick={() => setRemoveChannelDialogOpen(true)}
         className="d-btn d-btn-error d-btn-square d-btn-sm"
       >
@@ -65,6 +66,7 @@ export default function RemoveChannelButton({
           )}
           <div className="d-modal-action">
             <button
+              type="button"
               disabled={isPending}
               onClick={() => mutate({ channelId, serverId })}
               className="d-btn d-btn-error"
@@ -76,7 +78,11 @@ export default function RemoveChannelButton({
               )}
             </button>
             <form method="dialog">
-              <button disabled={isPending} className="d-btn d-btn-accent">
+              <button
+                type="button"
+                disabled={isPending}
+                className="d-btn d-btn-accent"
+              >
                 Cancel
               </button>
             </form>

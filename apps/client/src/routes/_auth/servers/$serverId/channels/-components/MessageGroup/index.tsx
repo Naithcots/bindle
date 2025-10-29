@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Avatar from "../../../../../../../components/avatar";
-import type { MessageGroup } from "../../../../../../../types";
+import type { MessageGroup as MessageGroupType } from "../../../../../../../types";
 import { getFormattedDate, intervals } from "./lib";
 import Message from "./Message";
 
@@ -10,7 +10,7 @@ interface MessageGroupProps {
     nickname: string;
     avatarUrl: string | null;
   };
-  messages: MessageGroup["messages"];
+  messages: MessageGroupType["messages"];
   createdAt: string;
   actions?: {
     afterEdit?: (messageId: string) => void;

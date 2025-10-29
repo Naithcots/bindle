@@ -40,6 +40,7 @@ export default function UpdateChannelButton({
   return (
     <span>
       <button
+        type="button"
         onClick={() => setUpdateChannelDialogOpen(true)}
         className="d-btn d-btn-accent d-btn-square d-btn-sm"
       >
@@ -91,7 +92,7 @@ export default function UpdateChannelButton({
                 )}
               </button>
               <button
-                type="button"
+                type="submit"
                 disabled={isPending}
                 onClick={() => setUpdateChannelDialogOpen(false)}
                 className="d-btn"

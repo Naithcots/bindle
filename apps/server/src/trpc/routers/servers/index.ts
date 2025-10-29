@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../trpc.ts";
+import { protectedProcedure, router } from "../../index.ts";
+import { userOutput } from "../../shared/output/user.output.ts";
 
 export const serversRouter = router({
   list: protectedProcedure
@@ -51,11 +52,17 @@ export const serversRouter = router({
     }),
   memberList: protectedProcedure
     .input(z.object({ serverId: z.string() }))
+    .output(z.array(userOutput))
     .query(async ({ input, ctx: { user, prisma } }) => {
       const server = await prisma.server.findUnique({
         where: { id: input.serverId, members: { some: { id: user.id } } },
         select: {
-          members: { select: { profile: { include: { avatar: true } } } },
+          members: {
+            include: {
+              _count: { select: { memberOf: true } },
+              profile: { include: { avatar: true } },
+            },
+          },
         },
       });
       if (!server) {
@@ -65,17 +72,12 @@ export const serversRouter = router({
         });
       }
 
-      const membersWithAvatar = await Promise.all(
-        server.members.map(async (member) => {
-          const avatarUrl = member.profile?.avatar?.url || null;
-          return {
-            ...member,
-            profile: { ...member.profile, avatarUrl },
-          };
-        }),
-      );
-
-      return membersWithAvatar;
+      return server.members.map((member) => ({
+        ...member,
+        nickname: member.profile.nickname,
+        avatarUrl: member.profile.avatar?.url || null,
+        serverCount: member._count.memberOf,
+      }));
     }),
   create: protectedProcedure
     .input(z.string().min(3))

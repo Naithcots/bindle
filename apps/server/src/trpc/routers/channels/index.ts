@@ -1,6 +1,6 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../trpc.ts";
+import { protectedProcedure, router } from "../../index.ts";
 
 export const channelsRouter = router({
   get: protectedProcedure
@@ -87,11 +87,17 @@ export const channelsRouter = router({
         });
 
         const messagesData = await Promise.all(
-          messages.map(async ({ author: { profile }, ...msg }) => {
-            const { nickname, avatar } = profile!;
-            const avatarUrl = avatar?.url || null;
-            return { sender: { nickname, avatarUrl }, ...msg };
-          }),
+          messages.map(
+            async ({
+              author: {
+                profile: { avatar, nickname },
+              },
+              ...msg
+            }) => {
+              const avatarUrl = avatar?.url || null;
+              return { sender: { nickname, avatarUrl }, ...msg };
+            },
+          ),
         );
 
         const formattedMessages = {
@@ -115,22 +121,21 @@ export const channelsRouter = router({
         input: { channelId, serverId, name },
         ctx: { user, prisma },
       }) => {
-        let channel;
         try {
-          channel = await prisma.channel.update({
+          const channel = await prisma.channel.update({
             where: {
               id: channelId,
               server: { id: serverId, ownerId: user.id },
             },
             data: { name },
           });
+          return channel;
         } catch {
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: "Unable to update channel.",
           });
         }
-        return channel;
       },
     ),
   remove: protectedProcedure

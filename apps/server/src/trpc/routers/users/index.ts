@@ -1,40 +1,57 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { protectedProcedure, router } from "../trpc.ts";
+import { protectedProcedure, router } from "../../index.ts";
 
 export const usersRouter = router({
   searchProfiles: protectedProcedure
     .input(z.object({ nickname: z.string().min(1) }))
     .query(async ({ input: { nickname }, ctx: { prisma, user } }) => {
-      const profiles = await prisma.profile.findMany({
+      const users = await prisma.user.findMany({
         where: {
-          nickname: { contains: nickname, mode: "insensitive" },
-          userId: { not: user.id },
+          profile: {
+            nickname: { contains: nickname, mode: "insensitive" },
+          },
+          id: { not: user.id },
         },
         include: {
-          user: {
-            select: {
-              receivedFriendRequests: { where: { senderId: user.id }, take: 1 },
-              sentFriendRequests: { where: { recipientId: user.id }, take: 1 },
-            },
+          profile: {
+            include: { avatar: { select: { url: true } } },
+          },
+          receivedFriendRequests: {
+            where: { senderId: user.id },
+            take: 1,
+          },
+          sentFriendRequests: {
+            where: { recipientId: user.id },
+            take: 1,
           },
         },
       });
 
-      const response = profiles.map(({ user, ...rest }) => ({
-        ...rest,
-        meta: {
-          isFriend:
-            user.receivedFriendRequests.some((f) => f.status === "ACCEPTED") ||
-            user.sentFriendRequests.some((f) => f.status === "ACCEPTED"),
-          requestSent: user.receivedFriendRequests.some(
-            (f) => f.status === "PENDING",
-          ),
-          requestReceived: user.sentFriendRequests.some(
-            (f) => f.status === "PENDING",
-          ),
-        },
-      }));
+      const response = users.map(
+        ({
+          receivedFriendRequests,
+          sentFriendRequests,
+          profile: { id, avatar, nickname },
+          id: userId,
+        }) => ({
+          id,
+          nickname,
+          avatarUrl: avatar?.url || null,
+          userId,
+          meta: {
+            isFriend:
+              receivedFriendRequests.some((f) => f.status === "ACCEPTED") ||
+              sentFriendRequests.some((f) => f.status === "ACCEPTED"),
+            requestSent: receivedFriendRequests.some(
+              (f) => f.status === "PENDING",
+            ),
+            requestReceived: sentFriendRequests.some(
+              (f) => f.status === "PENDING",
+            ),
+          },
+        }),
+      );
 
       return response;
     }),

@@ -4,7 +4,7 @@ import {
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { isoDateDiff } from "../../../../../../lib/isoDateDiff";
 import { trpcQuery } from "../../../../../../lib/trpc";
 import useChat from "../../../../../hooks/useChat";
@@ -17,7 +17,7 @@ import type {
 import MessageInput from "./-components/Input";
 import MessageList from "./-components/MessageList";
 
-export const MESSAGE_LIMIT = 100;
+export const MESSAGE_LIMIT = 30;
 
 export const Route = createFileRoute(
   "/_auth/servers/$serverId/channels/$channelId/chat/",
@@ -38,28 +38,31 @@ function RouteComponent() {
   const { user } = useAuth();
   const { channelId } = Route.useParams();
   const queryClient = useQueryClient();
-  const messagePagesQuery = useSuspenseInfiniteQuery(
-    trpcQuery.channels.messages.infiniteQueryOptions(
-      {
-        channelId,
-        limit: MESSAGE_LIMIT,
-        cursor: null,
-      },
-      {
-        select: (data) => ({
-          pages: [...data.pages]
-            .reverse()
-            .map((page) => ({ ...page, data: [...page.data].reverse() })),
-          pageParams: [...data.pageParams].reverse(),
-        }),
-        getNextPageParam: (lastPage) => lastPage.nextCursor,
-        refetchOnWindowFocus: false,
-      },
-    ),
-  );
+  const { data, hasNextPage, isFetchingNextPage, refetch, fetchNextPage } =
+    useSuspenseInfiniteQuery(
+      trpcQuery.channels.messages.infiniteQueryOptions(
+        {
+          channelId,
+          limit: MESSAGE_LIMIT,
+          cursor: null,
+        },
+        {
+          select: (data) => ({
+            pages: [...data.pages]
+              .reverse()
+              .map((page) => ({ ...page, data: [...page.data].reverse() })),
+            pageParams: [...data.pageParams].reverse(),
+          }),
+          getNextPageParam: (lastPage) => lastPage.nextCursor,
+          refetchOnWindowFocus: false,
+        },
+      ),
+    );
 
   const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([]);
   const addPendingMessage = (tempId: string, content: string) => {
+    if (!user) return;
+
     const now = new Date().toISOString();
     setPendingMessages((prev) => [
       ...prev,
@@ -72,10 +75,10 @@ function RouteComponent() {
         content,
         updatedAt: now,
         createdAt: now,
-        authorId: user!.id,
+        authorId: user.id,
         sender: {
-          nickname: user!.profile?.nickname,
-          avatarUrl: user!.profile?.avatar?.url,
+          nickname: user.nickname,
+          avatarUrl: user.avatarUrl,
         },
       },
     ]);
@@ -88,13 +91,11 @@ function RouteComponent() {
     trpcQuery.messages.create.mutationOptions(),
   );
 
-  const handleLoadMore = () => {
-    const { hasNextPage, isFetchingNextPage, fetchNextPage } =
-      messagePagesQuery;
+  const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
     }
-  };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   useChat({
     options: { type: "channel", id: channelId },
@@ -103,7 +104,7 @@ function RouteComponent() {
         switch (message.type) {
           case "room:new-message": {
             const { data: newMessage, tempId } = message.payload;
-            if (newMessage.authorId === user!.id) {
+            if (newMessage.authorId === user?.id) {
               removePendingMessage(tempId);
             }
             queryClient.setQueryData(
@@ -145,11 +146,11 @@ function RouteComponent() {
             return;
           }
           case "room:update-message": {
-            messagePagesQuery.refetch();
+            refetch();
             return;
           }
           case "room:delete-message": {
-            messagePagesQuery.refetch();
+            refetch();
             return;
           }
         }
@@ -171,7 +172,7 @@ function RouteComponent() {
     const messageGroupList: MessageGroup[] = [];
 
     const joinedMessages: Message[] = [
-      ...messagePagesQuery.data.pages
+      ...data.pages
         .flatMap((page) => page.data)
         .map((msg) => ({ ...msg, type: "sent" as const })),
       ...pendingMessages.map((msg) => ({ ...msg, type: "pending" as const })),
@@ -180,11 +181,14 @@ function RouteComponent() {
     );
 
     for (const message of joinedMessages) {
-      const lastGroup = messageGroupList[messageGroupList.length - 1];
+      const lastGroup = messageGroupList?.at(-1);
+      const lastGroupLatestMessage = lastGroup?.messages.at(-1);
+
       if (
         lastGroup &&
         lastGroup.authorId === message.authorId &&
-        isoDateDiff(lastGroup.messages.at(-1)!.createdAt, message.createdAt) <
+        lastGroupLatestMessage &&
+        isoDateDiff(lastGroupLatestMessage.createdAt, message.createdAt) <
           60_000
       ) {
         lastGroup.messages.push(message);
@@ -197,19 +201,17 @@ function RouteComponent() {
     }
 
     return messageGroupList;
-  }, [messagePagesQuery.data, pendingMessages]);
+  }, [data.pages, pendingMessages]);
 
   return (
     <article className="relative flex grow flex-col overflow-y-hidden">
       <div className="relative my-3 flex grow flex-col overflow-y-hidden">
-        <MessageList
-          messageGroups={messageGroupList}
-          onLoadMore={handleLoadMore}
-          // actions={{
-          //   afterEdit: () => messagePagesQuery.refetch(),
-          //   afterRemove: () => messagePagesQuery.refetch(),
-          // }}
-        />
+        {
+          <MessageList
+            messageGroups={messageGroupList}
+            onLoadMore={handleLoadMore}
+          />
+        }
       </div>
       <section className="px-4 pb-4">
         <MessageInput onSend={handleSendMessage} />

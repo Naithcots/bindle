@@ -2,8 +2,8 @@ import { TRPCError } from "@trpc/server";
 import DOMPurify from "dompurify";
 import { JSDOM } from "jsdom";
 import { z } from "zod";
-import { broadcast } from "../lib/roomManager.ts";
-import { protectedProcedure, router } from "../trpc.ts";
+import { broadcast } from "../../../lib/roomManager.ts";
+import { protectedProcedure, router } from "../../index.ts";
 
 const window = new JSDOM("").window;
 
@@ -83,7 +83,7 @@ export const messagesRouter = router({
                 ...message,
                 createdAt: createdAt.toISOString(),
                 updatedAt: updatedAt.toISOString(),
-                sender: { nickname: profile!.nickname, avatarUrl },
+                sender: { nickname: profile.nickname, avatarUrl },
               },
               tempId,
             },
@@ -125,9 +125,24 @@ export const messagesRouter = router({
         },
       });
 
+      if (!message.channelId && !message.conversationId) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Message is not associated with a channel or conversation.",
+        });
+      }
+
+      const roomId = message.channelId ?? message.conversationId;
+      if (!roomId) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Message is not associated with a channel or conversation.",
+        });
+      }
+
       broadcast({
         room: {
-          id: (message.channelId || message.conversationId)!,
+          id: roomId,
           type: message.channelId ? "channel" : "conversation",
         },
         message: {
@@ -137,7 +152,7 @@ export const messagesRouter = router({
             data: {
               ...message,
               sender: {
-                nickname: profile!.nickname,
+                nickname: profile.nickname,
                 avatarUrl: profile?.avatar?.url || null,
               },
               createdAt: createdAt.toISOString(),
@@ -173,10 +188,17 @@ export const messagesRouter = router({
       });
 
       const avatarUrl = profile?.avatar?.url || null;
+      const roomId = message.channelId ?? message.conversationId;
+      if (!roomId) {
+        throw new TRPCError({
+          code: "INTERNAL_SERVER_ERROR",
+          message: "Message is not associated with a channel or conversation.",
+        });
+      }
 
       broadcast({
         room: {
-          id: (message.channelId || message.conversationId)!,
+          id: roomId,
           type: message.channelId ? "channel" : "conversation",
         },
         message: {
@@ -185,7 +207,7 @@ export const messagesRouter = router({
             tempId: "",
             data: {
               ...message,
-              sender: { nickname: profile!.nickname, avatarUrl },
+              sender: { nickname: profile.nickname, avatarUrl },
               createdAt: createdAt.toISOString(),
               updatedAt: updatedAt.toISOString(),
             },

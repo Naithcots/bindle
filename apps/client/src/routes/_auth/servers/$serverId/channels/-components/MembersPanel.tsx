@@ -43,12 +43,9 @@ function MemberList({
   return (
     <div className="h-full space-y-4 overflow-y-auto p-4">
       {members.map((member) => (
-        <div key={member.profile?.userId} className="flex items-center gap-x-3">
-          <Avatar
-            name={member.profile?.nickname || "Unknown"}
-            src={member.profile?.avatarUrl ?? null}
-          />
-          <p className="font-semibold">{member.profile?.nickname}</p>
+        <div key={member.id} className="flex items-center gap-x-3">
+          <Avatar name={member.nickname || "Unknown"} src={member.avatarUrl} />
+          <p className="font-semibold">{member.nickname}</p>
         </div>
       ))}
       {/* {[...Array(20)].map((_, idx) => (

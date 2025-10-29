@@ -37,11 +37,12 @@ export default function PublicServers({
   };
 
   const joinServer = () => {
-    joinServerMutation.mutate(selectedServer!.id, {
+    if (!selectedServer) return;
+    joinServerMutation.mutate(selectedServer.id, {
       onSuccess: () => {
         navigate({
           to: "/servers/$serverId",
-          params: { serverId: selectedServer!.id },
+          params: { serverId: selectedServer.id },
         });
       },
     });
@@ -66,6 +67,7 @@ export default function PublicServers({
             <Avatar name={server.name} src={null} />
             <p className="mt-1 text-sm font-semibold">{server.name}</p>
             <button
+              type="button"
               onClick={() => openJoinConfirmDialog(server)}
               className="d-btn d-btn-sm d-btn-secondary mt-2 w-full"
             >
@@ -94,6 +96,7 @@ export default function PublicServers({
           )}
           <div className="d-modal-action">
             <button
+              type="button"
               disabled={joinServerMutation.isPending}
               onClick={joinServer}
               className="d-btn d-btn-accent"
@@ -102,7 +105,9 @@ export default function PublicServers({
             </button>
 
             <form method="dialog">
-              <button className="d-btn d-btn-error">Cancel</button>
+              <button type="button" className="d-btn d-btn-error">
+                Cancel
+              </button>
             </form>
           </div>
         </div>

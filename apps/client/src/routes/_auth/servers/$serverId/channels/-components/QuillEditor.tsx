@@ -1,5 +1,5 @@
 import { useMutation } from "@tanstack/react-query";
-import { useMemo, type RefObject } from "react";
+import { type RefObject, useMemo } from "react";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
 import uploadFile from "../../../../../../api/queries/uploadFile";
@@ -8,12 +8,14 @@ interface QuillEditorProps {
   ref: RefObject<ReactQuill | null>;
   defaultValue?: string;
   className?: string;
+  onHandleEnter?: () => void;
 }
 
 export default function QuillEditor({
   ref,
   defaultValue,
   className,
+  onHandleEnter = () => {},
 }: QuillEditorProps) {
   const uploadFileMutation = useMutation({
     mutationKey: ["image-upload"],
@@ -65,12 +67,12 @@ export default function QuillEditor({
         bindings: {
           handleEnter: {
             key: "Enter",
-            handler: () => undefined,
+            handler: onHandleEnter,
           },
         },
       },
     }),
-    [ref, uploadFileMutation],
+    [ref, uploadFileMutation, onHandleEnter],
   );
 
   return (

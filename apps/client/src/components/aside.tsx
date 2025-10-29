@@ -8,23 +8,13 @@ import { toggleAppDrawer } from "./drawer/lib";
 export default function Aside() {
   const { serverId } = useParams({ strict: false });
 
-  const mode = serverId ? "server" : "root";
-
   return (
     <aside className="flex grow">
       <div className="flex w-full flex-col p-3">
-        {mode === "root" ? (
-          <RootHeader />
-        ) : (
-          <ServerHeader serverId={serverId!} />
-        )}
+        {!serverId ? <RootHeader /> : <ServerHeader serverId={serverId} />}
         <div className="d-divider my-1" />
         <section className="flex flex-col overflow-y-hidden">
-          {mode === "root" ? (
-            <RootContent />
-          ) : (
-            <ServerContent serverId={serverId!} />
-          )}
+          {!serverId ? <RootContent /> : <ServerContent serverId={serverId} />}
         </section>
       </div>
     </aside>
@@ -66,6 +56,7 @@ function ServerHeader({ serverId }: { serverId: string }) {
     <div className="flex items-center justify-between">
       <h2 className="text-xl font-semibold">{data.name}</h2>
       <button
+        type="button"
         onClick={() => {
           toggleAppDrawer();
           navigate({ to: "/servers/$serverId/settings", params: { serverId } });

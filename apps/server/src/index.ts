@@ -4,23 +4,25 @@ import multipart from "@fastify/multipart";
 import ws from "@fastify/websocket";
 import { prisma } from "@repo/db";
 import {
-  fastifyTRPCPlugin,
   type FastifyTRPCPluginOptions,
+  fastifyTRPCPlugin,
 } from "@trpc/server/adapters/fastify";
 import fastify from "fastify";
+import { getConfig } from "./lib/configuration.ts";
 import wsPlugin from "./plugins/ws.ts";
-import { appRouter, type AppRouter } from "./router.ts";
-import { authRoutes } from "./routers/auth/auth.ts";
-import { uploadsRoutes } from "./routers/uploads.ts";
-import { createContext } from "./trpc.ts";
+import { authRouter } from "./routes/auth.ts";
+import { uploadsRouter } from "./routes/uploads.ts";
+import { createContext } from "./trpc/context.ts";
+import { type AppRouter, appRouter } from "./trpc/routers/index.ts";
 
 const server = fastify({ logger: true });
+const config = getConfig();
 
 server.register(cors, {
   methods: ["GET", "PUT", "POST", "DELETE", "OPTIONS"],
 });
 server.register(fastifyJwt, {
-  secret: process.env.JWT_SECRET!,
+  secret: config.JWT_SECRET,
 });
 server.register(multipart);
 server.register(ws);
@@ -33,14 +35,14 @@ server.register(fastifyTRPCPlugin, {
   },
 } satisfies FastifyTRPCPluginOptions<AppRouter>);
 
-server.register(authRoutes, { prefix: "/auth" });
-server.register(uploadsRoutes, { prefix: "/uploads" });
+server.register(authRouter, { prefix: "/auth" });
+server.register(uploadsRouter, { prefix: "/uploads" });
 
 server.register(wsPlugin);
 
 (async () => {
   try {
-    await server.listen({ port: 8080 });
+    await server.listen({ port: config.PORT });
   } catch (error) {
     server.log.error(error);
     prisma.$disconnect();

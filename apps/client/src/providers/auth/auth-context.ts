@@ -1,27 +1,15 @@
 import { createContext, useContext } from "react";
+import type { Outputs } from "../../../lib/trpc";
 
-export type AuthUser = {
-  email: string;
-  id: string;
-  profile: {
-    nickname: string;
-    id: string;
-    bio: string;
-    avatar: {
-      url: string | null;
-    };
-    userId: string;
-  };
-  serverCount: number;
-};
+export type AuthUser = Outputs["auth"]["current"];
 
 export interface AuthContext {
-  user: AuthUser | null | undefined;
+  user: AuthUser | null;
   signIn: (user: AuthUser, token: string) => void;
   signOut: () => void;
 }
 
-export const AuthContext = createContext<AuthContext | undefined>(undefined);
+export const AuthContext = createContext<AuthContext | null>(null);
 
 export function useAuth() {
   const context = useContext(AuthContext);

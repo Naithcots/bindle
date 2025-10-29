@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { trpc } from "../../../lib/trpc";
 import { AuthContext } from "./auth-context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<AuthContext["user"]>(undefined);
+  const [user, setUser] = useState<AuthContext["user"] | null>(null);
+  const [isReady, setIsReady] = useState(false);
 
   const signIn: AuthContext["signIn"] = (user, token) => {
     localStorage.setItem("token", token);
@@ -21,11 +22,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       trpc.auth.current
         .query()
         .then((data) => setUser(data))
-        .catch(() => setUser(null));
-    } else setUser(null);
+        .catch(() => setUser(null))
+        .finally(() => setIsReady(true));
+    } else {
+      setUser(null);
+      setIsReady(true);
+    }
   }, []);
 
-  if (user === undefined) {
+  if (!isReady) {
     return null;
   }
 

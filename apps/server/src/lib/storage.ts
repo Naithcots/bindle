@@ -1,3 +1,7 @@
+import { getConfig } from "./configuration.ts";
+
+const config = getConfig();
+
 export const uploadFile = async (
   data: Buffer,
   mimetype: string,
@@ -10,11 +14,11 @@ export const uploadFile = async (
     filename,
   );
 
-  const response = await fetch(`${process.env.STORAGE_URL!}/upload`, {
+  const response = await fetch(`${config.STORAGE_URL}/upload`, {
     method: "POST",
     body: form,
     headers: {
-      "x-api-key": process.env.STORAGE_API_KEY!,
+      "x-api-key": config.STORAGE_API_KEY,
     },
   });
 

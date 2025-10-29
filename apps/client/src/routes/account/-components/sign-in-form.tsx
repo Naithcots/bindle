@@ -1,8 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { z } from "zod";
-import { signInInput } from "../../../../../server/src/routers/auth/input/sign-in.input";
+import type { z } from "zod";
+import { signInInput } from "../../../../../server/src/trpc/routers/auth/input/sign-in.input";
 import { trpcQuery } from "../../../../lib/trpc";
 import { useAuth } from "../../../providers/auth/auth-context";
 import FieldInfo from "./field-info";
@@ -52,7 +52,7 @@ export default function SignInForm() {
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
               placeholder="you@example.com"
-              className="d-input"
+              className="d-input w-full"
             />
             <FieldInfo field={field} />
           </fieldset>
@@ -69,7 +69,7 @@ export default function SignInForm() {
               onBlur={field.handleBlur}
               onChange={(e) => field.handleChange(e.target.value)}
               placeholder="P@ssw0rd"
-              className="d-input"
+              className="d-input w-full"
             />
             <FieldInfo field={field} />
           </fieldset>
@@ -81,6 +81,7 @@ export default function SignInForm() {
       >
         {([canSubmit, isSubmitting]) => (
           <button
+            type="submit"
             disabled={!canSubmit || isSubmitting}
             className="d-btn d-btn-primary mt-4 w-full"
           >
@@ -100,6 +101,7 @@ export default function SignInForm() {
             fill="none"
             viewBox="0 0 24 24"
           >
+            <title>Sign in error</title>
             <path
               strokeLinecap="round"
               strokeLinejoin="round"

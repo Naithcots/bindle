@@ -4,7 +4,7 @@ import fp from "fastify-plugin";
 const authContext: FastifyPluginAsync = async (fastify) => {
   fastify.addHook("preHandler", async (request, reply) => {
     const authHeader = request.headers.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
+    if (authHeader?.startsWith("Bearer ")) {
       const token = authHeader.split(" ")[1];
       try {
         const verifiedUser = request.server.jwt.verify<{ id: string }>(

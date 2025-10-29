@@ -2,7 +2,7 @@ import type {
   ClientToServerMessage,
   ServerToClientMessage,
 } from "@repo/types/ws";
-import { useEffect, useMemo } from "react";
+import { useEffect, useEffectEvent, useMemo } from "react";
 import { useWebsocket } from "../providers/websocket/websocket-context";
 
 interface ChatHookProps {
@@ -39,17 +39,18 @@ export default function useChat({ options, actions }: ChatHookProps) {
     [options.id, options.type],
   );
 
+  const handleEvent = useEffectEvent((ev: MessageEvent<string>) => {
+    const data = JSON.parse(ev.data);
+    actions.onMessage(data);
+  });
+
   useEffect(() => {
     send(joinMessage);
 
-    const unsub = subscribe((ev) => {
-      const data = JSON.parse(ev.data);
-      actions.onMessage(data);
-    });
-
+    const unsub = subscribe(handleEvent);
     return () => {
       send(leaveMessage);
       unsub();
     };
-  }, [send, subscribe, actions, joinMessage, leaveMessage]);
+  }, [send, subscribe, joinMessage, leaveMessage]);
 }

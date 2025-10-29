@@ -1,7 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
-import type { AppRouter } from "../../server/src/router";
+import type { AppRouter } from "../../server/src/trpc/routers/index";
 
 export const queryClient = new QueryClient();
 
@@ -23,3 +24,6 @@ export const trpcQuery = createTRPCOptionsProxy({
   client: trpc,
   queryClient,
 });
+
+export type Inputs = inferRouterInputs<AppRouter>;
+export type Outputs = inferRouterOutputs<AppRouter>;

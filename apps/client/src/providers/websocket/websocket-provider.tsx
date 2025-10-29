@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { WebsocketContext, type ReadyState } from "./websocket-context";
+import { type ReadyState, WebsocketContext } from "./websocket-context";
 
 interface WebsocketProviderProps {
   url: string;

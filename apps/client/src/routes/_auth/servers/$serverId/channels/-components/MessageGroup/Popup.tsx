@@ -19,6 +19,7 @@ export default function MessageGroupPopup({
     <div className="absolute top-0 right-4 hidden -translate-y-1/2 space-x-1 group-hover:block group-focus:block">
       {isAuthor && (
         <button
+          type="button"
           disabled={disabled}
           className="d-btn d-btn-square d-btn-sm d-btn-accent"
           onClick={onEdit}
@@ -28,6 +29,7 @@ export default function MessageGroupPopup({
       )}
       {isAuthor && (
         <button
+          type="button"
           disabled={disabled}
           className="d-btn d-btn-square d-btn-sm d-btn-error"
           onClick={onDelete}
@@ -36,6 +38,7 @@ export default function MessageGroupPopup({
         </button>
       )}
       <button
+        type="button"
         disabled={disabled}
         className="d-btn d-btn-square d-btn-sm d-btn-info"
         onClick={onMore}

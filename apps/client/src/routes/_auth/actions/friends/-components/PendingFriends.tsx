@@ -42,31 +42,33 @@ export default function PendingFriends() {
           <p>No received requests found.</p>
         )}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
-          {pendingFriendsQuery.data?.received.map((profile) => (
+          {pendingFriendsQuery.data?.received.map((user) => (
             <FriendCard
-              nickname={profile.nickname}
-              avatarUrl={profile.avatarUrl}
-              key={profile.id}
+              nickname={user.nickname}
+              avatarUrl={user.avatarUrl}
+              key={user.id}
             >
               <button
+                type="button"
                 disabled={
                   acceptRequestMutation.isPending ||
                   rejectRequestMutation.isPending
                 }
                 onClick={() =>
-                  acceptRequestMutation.mutate({ senderId: profile.userId })
+                  acceptRequestMutation.mutate({ senderId: user.id })
                 }
                 className="d-btn d-btn-accent w-full"
               >
                 Accept
               </button>
               <button
+                type="button"
                 disabled={
                   rejectRequestMutation.isPending ||
                   acceptRequestMutation.isPending
                 }
                 onClick={() =>
-                  rejectRequestMutation.mutate({ senderId: profile.userId })
+                  rejectRequestMutation.mutate({ senderId: user.id })
                 }
                 className="d-btn d-btn-error w-full"
               >
@@ -82,16 +84,17 @@ export default function PendingFriends() {
           <p>No sent requests found.</p>
         )}
         <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
-          {pendingFriendsQuery.data?.sent.map((profile) => (
+          {pendingFriendsQuery.data?.sent.map((user) => (
             <FriendCard
-              nickname={profile.nickname}
-              avatarUrl={profile.avatarUrl}
-              key={profile.id}
+              nickname={user.nickname}
+              avatarUrl={user.avatarUrl}
+              key={user.id}
             >
               <button
+                type="button"
                 disabled={cancelRequestMutation.isPending}
                 onClick={() =>
-                  cancelRequestMutation.mutate({ userId: profile.userId })
+                  cancelRequestMutation.mutate({ userId: user.id })
                 }
                 className="d-btn d-btn-error w-full"
               >

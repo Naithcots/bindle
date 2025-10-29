@@ -15,7 +15,7 @@ type TooltipState = {
 };
 
 export default function Tooltip({ children, text, offset = 12 }: TooltipProps) {
-  const triggerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const [tooltip, setTooltip] = useState<TooltipState>({
     visible: false,
     top: 0,
@@ -39,9 +39,14 @@ export default function Tooltip({ children, text, offset = 12 }: TooltipProps) {
 
   return (
     <>
-      <div ref={triggerRef} onMouseEnter={show} onMouseLeave={hide}>
+      <button
+        ref={triggerRef}
+        type="button"
+        onMouseEnter={show}
+        onMouseLeave={hide}
+      >
         {children}
-      </div>
+      </button>
       {createPortal(
         <div
           style={{

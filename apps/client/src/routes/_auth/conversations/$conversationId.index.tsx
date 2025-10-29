@@ -45,6 +45,8 @@ function RouteComponent() {
   const [pendingMessages, setPendingMessages] = useState<PendingMessage[]>([]);
 
   const addPendingMessage = (tempId: string, content: string) => {
+    if (!user) return;
+
     const now = new Date().toISOString();
     setPendingMessages((prev) => [
       ...prev,
@@ -57,13 +59,13 @@ function RouteComponent() {
         content,
         updatedAt: now,
         createdAt: now,
-        authorId: user!.id,
+        authorId: user.id,
         sender: {
-          id: user!.id,
-          nickname: user!.profile?.nickname,
+          id: user.id,
+          nickname: user.nickname,
           bio: "",
-          avatarUrl: user!.profile?.avatar?.url,
-          userId: user!.id,
+          avatarUrl: user.avatarUrl,
+          userId: user.id,
         },
       },
     ]);
@@ -87,7 +89,7 @@ function RouteComponent() {
         switch (message.type) {
           case "room:new-message": {
             const { data: newMessage, tempId } = message.payload;
-            if (newMessage.authorId === user!.id) {
+            if (newMessage.authorId === user?.id) {
               removePendingMessage(tempId);
             }
             queryClient.setQueryData(
@@ -169,10 +171,12 @@ function RouteComponent() {
 
     for (const message of joinedMessages) {
       const lastGroup = messageGroupList[messageGroupList.length - 1];
+      const lastGroupLatestMessage = lastGroup.messages.at(-1);
       if (
         lastGroup &&
         lastGroup.authorId === message.authorId &&
-        isoDateDiff(lastGroup.messages.at(-1)!.createdAt, message.createdAt) <
+        lastGroupLatestMessage &&
+        isoDateDiff(lastGroupLatestMessage.createdAt, message.createdAt) <
           60_000
       ) {
         lastGroup.messages.push(message);

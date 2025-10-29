@@ -3,8 +3,10 @@ import { toggleAppDrawer } from "./drawer/lib";
 export default function Header() {
   return (
     <header className="d-navbar bg-base-200 min-h-14 p-4 shadow-sm">
-      <button onClick={toggleAppDrawer}>
+      <button type="button" onClick={toggleAppDrawer}>
         <svg
+          role="img"
+          aria-label="Toggle Drawer"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"

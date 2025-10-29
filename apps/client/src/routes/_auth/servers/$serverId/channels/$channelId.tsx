@@ -33,6 +33,7 @@ function RouteComponent() {
         <h3 className="text-lg font-semibold">{channel.name}</h3>
         <div className="space-x-2">
           <button
+            type="button"
             onClick={toggleShowMembers}
             className="d-btn d-btn-primary d-btn-square d-btn-sm"
           >

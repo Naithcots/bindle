@@ -1,6 +1,5 @@
 import type { FastifyJWT } from "@fastify/jwt";
 import { prisma } from "@repo/db";
-import { initTRPC, TRPCError } from "@trpc/server";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 
 export const createContext = ({ req, res }: CreateFastifyContextOptions) => {
@@ -8,7 +7,7 @@ export const createContext = ({ req, res }: CreateFastifyContextOptions) => {
   let user: FastifyJWT["user"] | null = null;
 
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith("Bearer ")) {
+  if (authHeader?.startsWith("Bearer ")) {
     const token = authHeader.split(" ")[1];
     try {
       const verifiedUser = fastify.jwt.verify<{ id: string }>(token ?? "");
@@ -27,19 +26,3 @@ export const createContext = ({ req, res }: CreateFastifyContextOptions) => {
 };
 
 export type Context = ReturnType<typeof createContext>;
-export const t = initTRPC.context<Context>().create();
-
-export const router = t.router;
-
-export const publicProcedure = t.procedure;
-export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
-  if (!ctx.user) {
-    throw new TRPCError({ code: "UNAUTHORIZED" });
-  }
-
-  return next({
-    ctx: {
-      user: ctx.user,
-    },
-  });
-});

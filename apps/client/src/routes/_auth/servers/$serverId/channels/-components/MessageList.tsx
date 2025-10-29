@@ -1,5 +1,12 @@
 import { ArrowDownIcon } from "lucide-react";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { useAuth } from "../../../../../../providers/auth/auth-context";
 import type { MessageGroup as TMessageGroup } from "../../../../../../types";
 import MessageGroup from "./MessageGroup";
@@ -7,104 +14,99 @@ import MessageGroup from "./MessageGroup";
 interface MessageListProps {
   messageGroups: TMessageGroup[];
   onLoadMore: () => void;
-  actions?: {
-    afterEdit?: (messageId: string) => void;
-    afterRemove?: (messageId: string) => void;
-  };
+}
+
+function getFirstMessageId(messageGroups: TMessageGroup[]) {
+  return messageGroups[0]?.messages[0]?.id ?? null;
+}
+
+function getLastMessageId(messageGroups: TMessageGroup[]) {
+  return messageGroups.at(-1)?.messages.at(-1)?.id ?? null;
 }
 
 export default function MessageList({
   messageGroups,
   onLoadMore,
-  actions,
 }: MessageListProps) {
   const { user } = useAuth();
-  const ref = useRef<HTMLDivElement | null>(null);
-  const scrollHeightTracker = useRef<number | null>(null);
-  const lastMessageGroupInfo = useRef<{ id: string; count: number } | null>(
-    null,
-  );
-  const isAtBottom = useRef(true);
-  const [showScrollButton, setShowScrollButton] = useState(false);
+  const [isAtBottom, setIsAtBottom] = useState(true);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const firstMessageId = useRef<string | null>(null);
+  const lastMessageId = useRef<string | null>(null);
+  const savedScrollHeight = useRef<number | null>(null);
 
-  const scrollToNewest = (behavior: ScrollBehavior = "auto") => {
-    ref.current?.scrollTo({
-      top: ref.current.scrollHeight,
+  const scrollToBottom = useEffectEvent((behavior: ScrollBehavior) => {
+    containerRef.current?.scrollTo({
+      top: containerRef.current.scrollHeight,
       behavior,
     });
-  };
+  });
 
-  useLayoutEffect(() => {
-    const latestMessageGroup = messageGroups[messageGroups.length - 1];
-    if (!latestMessageGroup) return;
+  const handleScroll = useCallback(() => {
+    if (!containerRef.current) return;
+    const { scrollHeight, scrollTop, clientHeight } = containerRef.current;
 
-    // If new message has been added
-    if (
-      latestMessageGroup.id !== lastMessageGroupInfo.current?.id ||
-      (latestMessageGroup.id === lastMessageGroupInfo.current.id &&
-        latestMessageGroup.messages.length !==
-          lastMessageGroupInfo.current.count)
-    ) {
-      const isAuthor = latestMessageGroup?.authorId === user?.id;
+    const atBottom = scrollHeight - clientHeight - scrollTop < clientHeight / 4;
 
-      if (isAtBottom.current) {
-        scrollToNewest("smooth");
-      } else if (!isAuthor) {
-        setShowScrollButton(true);
-      }
-
-      lastMessageGroupInfo.current = {
-        id: latestMessageGroup.id,
-        count: latestMessageGroup.messages.length,
-      };
-      return;
+    if (atBottom !== isAtBottom) {
+      setIsAtBottom(atBottom);
     }
 
-    // If fetched older messages
-    if (scrollHeightTracker.current !== null && ref.current) {
-      const newScrollHeight = ref.current.scrollHeight;
-      const heightDiff = newScrollHeight - scrollHeightTracker.current;
-      ref.current.scrollTop += heightDiff;
-      scrollHeightTracker.current = null;
+    if (scrollTop < 20) {
+      savedScrollHeight.current = scrollHeight;
+      onLoadMore();
     }
-  }, [messageGroups, user?.id]);
-
-  useLayoutEffect(() => {
-    const container = ref.current;
-    if (!container) return;
-
-    const handleScroll = () => {
-      const { scrollHeight, scrollTop, clientHeight } = container;
-      isAtBottom.current =
-        scrollHeight - clientHeight - scrollTop < clientHeight / 4;
-
-      if (scrollHeight > clientHeight && scrollTop < 20) {
-        scrollHeightTracker.current = scrollHeight;
-        onLoadMore();
-      }
-    };
-
-    container.addEventListener("scroll", handleScroll);
-    return () => {
-      container.removeEventListener("scroll", handleScroll);
-    };
-  }, [onLoadMore]);
+  }, [onLoadMore, isAtBottom]);
 
   useEffect(() => {
-    scrollToNewest();
+    containerRef.current?.addEventListener("scroll", handleScroll);
+    return () => {
+      containerRef.current?.removeEventListener("scroll", handleScroll);
+    };
+  }, [handleScroll]);
 
-    const latestMessageGroup = messageGroups[messageGroups.length - 1];
-    if (!latestMessageGroup) return;
+  useLayoutEffect(() => {
+    if (!containerRef.current) return;
 
-    if (!lastMessageGroupInfo.current) {
-      lastMessageGroupInfo.current = {
-        id: latestMessageGroup?.id ?? "",
-        count: latestMessageGroup?.messages.length ?? 0,
-      };
+    const ro = new ResizeObserver(() => {
+      scrollToBottom("instant");
+    });
+
+    ro.observe(containerRef.current);
+    return () => {
+      ro.disconnect();
+    };
+  }, []);
+
+  useLayoutEffect(() => {
+    // Track the last message ID on mount
+    if (!firstMessageId.current || !lastMessageId.current) {
+      firstMessageId.current = getFirstMessageId(messageGroups);
+      lastMessageId.current = getLastMessageId(messageGroups);
       return;
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+
+    // Scroll to maintain position when older messages are loaded
+    const currentFirstMessageId = getFirstMessageId(messageGroups);
+    if (firstMessageId.current !== currentFirstMessageId) {
+      if (savedScrollHeight.current !== null && containerRef.current) {
+        const newScrollHeight = containerRef.current.scrollHeight;
+        const heightDiff = newScrollHeight - savedScrollHeight.current;
+        containerRef.current.scrollTop += heightDiff;
+        savedScrollHeight.current = null;
+      }
+      firstMessageId.current = currentFirstMessageId;
+    }
+
+    // Scroll to bottom if new messages have been added
+    const currentLastMessageId = getLastMessageId(messageGroups);
+    if (lastMessageId.current !== currentLastMessageId) {
+      if (isAtBottom) {
+        scrollToBottom("smooth");
+      }
+      lastMessageId.current = currentLastMessageId;
+    }
+  }, [messageGroups, isAtBottom]);
 
   if (messageGroups.length === 0) {
     return (
@@ -117,7 +119,7 @@ export default function MessageList({
   return (
     <>
       <section
-        ref={ref}
+        ref={containerRef}
         className="relative flex flex-col gap-y-4 overflow-y-auto"
       >
         {messageGroups.map((messageGroup) => (
@@ -126,25 +128,22 @@ export default function MessageList({
             messages={messageGroup.messages}
             sender={{
               isOwner: messageGroup.authorId === user?.id,
-              nickname: messageGroup.sender?.nickname ?? "?",
-              avatarUrl: messageGroup.sender?.avatarUrl,
+              nickname: messageGroup.sender.nickname,
+              avatarUrl: messageGroup.sender.avatarUrl,
             }}
             createdAt={messageGroup.createdAt}
-            actions={actions}
           />
         ))}
       </section>
-      {showScrollButton && (
+      {!isAtBottom && (
         <div className="absolute bottom-0 w-full">
           <button
-            onClick={() => {
-              scrollToNewest("smooth");
-              setShowScrollButton(false);
-            }}
+            type="button"
+            onClick={() => scrollToBottom("smooth")}
             className="d-btn d-btn-secondary mx-auto block"
           >
             <span className="inline-flex items-center gap-x-1">
-              New messages <ArrowDownIcon size={20} />
+              Back to bottom <ArrowDownIcon size={20} />
             </span>
           </button>
         </div>

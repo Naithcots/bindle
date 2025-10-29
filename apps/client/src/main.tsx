@@ -1,11 +1,9 @@
-import { RouterProvider } from "@tanstack/react-router";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import ReactDOM from "react-dom/client";
-import "./globals.css";
-
-import { QueryClientProvider } from "@tanstack/react-query";
-import { createRouter } from "@tanstack/react-router";
 import { queryClient, trpcQuery } from "../lib/trpc";
+import "./globals.css";
 import { useAuth } from "./providers/auth/auth-context";
 import { AuthProvider } from "./providers/auth/auth-provider";
 import { WebsocketProvider } from "./providers/websocket/websocket-provider";
@@ -18,7 +16,7 @@ const router = createRouter({
   context: {
     trpc: trpcQuery,
     queryClient,
-    auth: undefined!,
+    auth: { user: null, signIn: () => {}, signOut: async () => {} },
   },
   defaultPendingComponent: () => {
     return <div>Loading...</div>;
@@ -34,7 +32,7 @@ declare module "@tanstack/react-router" {
 export const App = () => {
   const auth = useAuth();
   return (
-    <WebsocketProvider url={import.meta.env.VITE_WS_URL!}>
+    <WebsocketProvider url={import.meta.env.VITE_WS_URL}>
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} context={{ auth }} />
       </QueryClientProvider>
@@ -42,7 +40,7 @@ export const App = () => {
   );
 };
 
-const rootElement = document.getElementById("root")!;
+const rootElement = document.getElementById("root") as HTMLElement;
 if (!rootElement.innerHTML) {
   const root = ReactDOM.createRoot(rootElement);
   root.render(

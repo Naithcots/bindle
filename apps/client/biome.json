@@ -1,0 +1,22 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.3.0/schema.json",
+    "extends": "//",
+    "files": {
+        "ignoreUnknown": false,
+        "includes": [
+            "**/src/**/*",
+            "**/.vscode/**/*",
+            "**/index.html",
+            "**/vite.config.ts",
+            "!**/src/routeTree.gen.ts",
+            "!**/src/globals.css"
+        ]
+    },
+    "linter": {
+        "rules": {
+            "security": {
+                "noDangerouslySetInnerHtml": "off"
+            }
+        }
+    }
+}

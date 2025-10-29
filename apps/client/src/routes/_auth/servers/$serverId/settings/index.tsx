@@ -37,6 +37,7 @@ function RouteComponent() {
         <ul>
           <li>
             <button
+              type="button"
               onClick={() => leaveServerMutation.mutate(serverId)}
               className="d-btn d-btn-error"
             >
@@ -74,6 +75,7 @@ function OwnerZone() {
       <ul>
         <li>
           <button
+            type="button"
             onClick={() => setDeleteServerDialogOpen(true)}
             className="d-btn d-btn-error"
           >
@@ -101,6 +103,7 @@ function OwnerZone() {
           )}
           <div className="d-modal-action">
             <button
+              type="button"
               disabled={deleteServerMutation.isPending}
               onClick={() => deleteServerMutation.mutate(serverId)}
               className="d-btn d-btn-error"
@@ -109,6 +112,7 @@ function OwnerZone() {
             </button>
             <form method="dialog">
               <button
+                type="button"
                 disabled={deleteServerMutation.isPending}
                 className="d-btn d-btn-primary"
               >

@@ -73,5 +73,7 @@ export function broadcast({
   if (!sockets) return;
 
   const data = JSON.stringify(message);
-  sockets.forEach((socket) => socket.send(data));
+  sockets.forEach((socket) => {
+    socket.send(data);
+  });
 }

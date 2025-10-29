@@ -1,6 +1,6 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { type FormEventHandler } from "react";
+import type { FormEventHandler } from "react";
 import { trpcQuery } from "../../../../lib/trpc";
 import uploadProfileAvatar from "../../../api/queries/uploadProfileAvatar";
 import Avatar from "../../../components/avatar";
@@ -24,8 +24,6 @@ function RouteComponent() {
     },
   });
 
-  const avatarUrl = currentUserQuery.data?.profile?.avatar?.url;
-
   const handleSubmit: FormEventHandler<HTMLFormElement> = (ev) => {
     ev.preventDefault();
     const formData = new FormData(ev.currentTarget);
@@ -37,8 +35,8 @@ function RouteComponent() {
       <article className="space-y-2">
         <h3 className="text-xl font-semibold">Avatar Upload</h3>
         <Avatar
-          src={avatarUrl ?? null}
-          name={currentUserQuery.data?.profile.nickname ?? "Unknown"}
+          src={currentUserQuery.data?.avatarUrl ?? null}
+          name={currentUserQuery.data?.nickname ?? "User"}
           size="xl"
         />
         <form
@@ -46,8 +44,13 @@ function RouteComponent() {
           method="post"
           onSubmit={handleSubmit}
         >
-          <input type="file" name="avatar" className="d-file-input block" />
-          <button type="submit" className="d-btn d-btn-primary mt-2">
+          <input
+            type="file"
+            disabled
+            name="avatar"
+            className="d-file-input block"
+          />
+          <button type="submit" disabled className="d-btn d-btn-primary mt-2">
             Upload Avatar
           </button>
         </form>

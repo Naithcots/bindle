@@ -1,8 +1,8 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import PublicServers from "../-components/public-servers";
 import { trpcQuery } from "../../../../lib/trpc";
+import PublicServers from "../-components/public-servers";
 
 export const Route = createFileRoute("/_auth/actions/servers")({
   loader: ({ context: { queryClient, trpc } }) => {
@@ -84,6 +84,7 @@ function NewServerForm() {
       <form.Subscribe selector={(form) => [form.canSubmit, form.isSubmitting]}>
         {([canSubmit, isSubmitting]) => (
           <button
+            type="submit"
             disabled={!canSubmit || isSubmitting}
             className="d-btn d-btn-primary mt-2"
           >
