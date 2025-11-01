@@ -1,9 +1,9 @@
-import PublicServers from "../public-servers";
+import JoinedServers from "./joined-servers";
 
 export default function Dashboard() {
   return (
-    <article className="my-4">
-      <PublicServers />
-    </article>
+    <div>
+      <JoinedServers />
+    </div>
   );
 }

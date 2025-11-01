@@ -1,6 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../index.ts";
+import { messageOutput } from "../../shared/output/message-output.ts";
 
 export const conversationsRouter = router({
   upsertDirect: protectedProcedure
@@ -38,6 +39,12 @@ export const conversationsRouter = router({
         limit: z.number().min(1).max(100).default(20),
       }),
     )
+    .output(
+      z.object({
+        nextCursor: z.string().nullable(),
+        data: z.array(messageOutput),
+      }),
+    )
     .query(
       async ({
         input: { conversationId, cursor, limit },
@@ -66,6 +73,7 @@ export const conversationsRouter = router({
             },
           },
           include: {
+            attachments: true,
             author: {
               select: {
                 profile: {
@@ -82,19 +90,15 @@ export const conversationsRouter = router({
           take: limit,
         });
 
-        const messagesData = await Promise.all(
-          messages.map(
-            async ({
-              author: {
-                profile: { avatar, nickname },
-              },
-              ...msg
-            }) => {
-              const avatarUrl = avatar?.url || null;
-              return { sender: { nickname, avatarUrl }, ...msg };
-            },
-          ),
-        );
+        const messagesData = messages.map((message) => ({
+          ...message,
+          sender: {
+            nickname: message.author.profile.nickname,
+            avatarUrl: message.author.profile.avatar?.url || null,
+          },
+          createdAt: message.createdAt.toISOString(),
+          updatedAt: message.updatedAt.toISOString(),
+        }));
 
         const formattedMessages = {
           data: messagesData,

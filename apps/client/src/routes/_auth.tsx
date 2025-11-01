@@ -10,11 +10,14 @@ export const Route = createFileRoute("/_auth")({
       throw redirect({ to: "/account" });
     }
   },
-  loader: ({ context: { queryClient, trpc } }) => {
-    queryClient.ensureQueryData(trpc.auth.servers.queryOptions());
-    queryClient.ensureQueryData(
-      trpc.servers.list.queryOptions({ joined: true }),
-    );
+  loader: async ({ context: { queryClient, trpc } }) => {
+    await Promise.all([
+      queryClient.ensureQueryData(trpc.auth.servers.queryOptions()),
+      queryClient.ensureQueryData(trpc.auth.conversations.queryOptions()),
+      queryClient.ensureQueryData(
+        trpc.servers.list.queryOptions({ joined: true }),
+      ),
+    ]);
   },
   component: RouteComponent,
   onError: () => {
@@ -27,14 +30,14 @@ function RouteComponent() {
     <>
       <DrawerMobile />
       <div className="hidden h-full md:flex">
-        <article className="bg-base-200 text-base-content flex min-w-xs flex-1 flex-col">
+        <article className="flex min-w-xs flex-1 flex-col bg-base-200 text-base-content">
           <section className="flex grow">
             <Sidenav />
             <Aside />
           </section>
           <Profile />
         </article>
-        <main className="w-full flex-4">
+        <main className="w-full flex-4 overflow-x-hidden">
           <Outlet />
         </main>
       </div>

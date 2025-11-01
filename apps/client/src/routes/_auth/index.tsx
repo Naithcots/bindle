@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_auth/")({
   component: RouteComponent,
   loader: async ({ context: { queryClient, trpc } }) => {
     queryClient.ensureQueryData(
-      trpc.servers.list.queryOptions({ joined: undefined }),
+      trpc.servers.list.queryOptions({ joined: true }),
     );
   },
 });
@@ -16,8 +16,8 @@ function RouteComponent() {
   const { user } = useAuth();
 
   return (
-    <main className="p-4">
-      <h2 className="text-3xl font-bold">Hello, {user?.nickname || "User"}!</h2>
+    <main className="flex h-full flex-col p-4">
+      <h2 className="font-bold text-3xl">Hello, {user?.nickname || "User"}!</h2>
       {user?.serverCount === 0 ? <NoServers /> : <Dashboard />}
     </main>
   );

@@ -13,6 +13,7 @@ import MessageGroup from "./MessageGroup";
 
 interface MessageListProps {
   messageGroups: TMessageGroup[];
+  hasMore: boolean;
   onLoadMore: () => void;
 }
 
@@ -26,6 +27,7 @@ function getLastMessageId(messageGroups: TMessageGroup[]) {
 
 export default function MessageList({
   messageGroups,
+  hasMore,
   onLoadMore,
 }: MessageListProps) {
   const { user } = useAuth();
@@ -56,7 +58,7 @@ export default function MessageList({
       savedScrollHeight.current = scrollHeight;
       onLoadMore();
     }
-  }, [onLoadMore, isAtBottom]);
+  }, [isAtBottom, onLoadMore]);
 
   useEffect(() => {
     containerRef.current?.addEventListener("scroll", handleScroll);
@@ -65,11 +67,14 @@ export default function MessageList({
     };
   }, [handleScroll]);
 
+  useEffect(() => {}, []);
+
   useLayoutEffect(() => {
     if (!containerRef.current) return;
 
-    const ro = new ResizeObserver(() => {
+    const ro = new ResizeObserver((_, observer) => {
       scrollToBottom("instant");
+      observer.disconnect();
     });
 
     ro.observe(containerRef.current);
@@ -110,7 +115,7 @@ export default function MessageList({
 
   if (messageGroups.length === 0) {
     return (
-      <p className="text-base-content text-center opacity-50">
+      <p className="mb-2 text-center text-sm opacity-35">
         No messages yet. Start the conversation!
       </p>
     );
@@ -120,8 +125,14 @@ export default function MessageList({
     <>
       <section
         ref={containerRef}
+        onScroll={handleScroll}
         className="relative flex flex-col gap-y-4 overflow-y-auto"
       >
+        {!hasMore && (
+          <div className="mb-2 text-center text-sm opacity-35">
+            This is the beginning of the chat history. 🗻
+          </div>
+        )}
         {messageGroups.map((messageGroup) => (
           <MessageGroup
             key={messageGroup.id}

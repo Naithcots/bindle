@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { TrashIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import Modal from "../../../../../../components/modal";
 
 const DIALOG_ID = "remove-channel-modal";
@@ -22,12 +22,12 @@ export default function RemoveChannelButton({
   const [removeChannelDialogOpen, setRemoveChannelDialogOpen] = useState(false);
   const queryClient = useQueryClient();
   const { error, isPending, mutate } = useMutation(
-    trpcQuery.channels.remove.mutationOptions({
+    trpc.channels.remove.mutationOptions({
       onSuccess: async () => {
         setRemoveChannelDialogOpen(false);
         router.invalidate();
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.servers.channelList.queryKey({ serverId }),
+          queryKey: trpc.servers.channelList.queryKey({ serverId }),
         });
         router.navigate({
           to: "/servers/$serverId",
@@ -52,7 +52,7 @@ export default function RemoveChannelButton({
         onClose={() => setRemoveChannelDialogOpen(false)}
       >
         <div className="d-modal-box">
-          <h3 className="text-lg font-bold">Remove Channel</h3>
+          <h3 className="font-bold text-lg">Remove Channel</h3>
           <p className="py-4">
             Are you sure you want to remove the channel{" "}
             <span className="font-semibold">#{channelName}</span>? This action

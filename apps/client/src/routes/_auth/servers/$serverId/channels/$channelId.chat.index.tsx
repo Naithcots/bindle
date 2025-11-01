@@ -1,12 +1,11 @@
 import {
-  useMutation,
   useQueryClient,
   useSuspenseInfiniteQuery,
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useMemo, useState } from "react";
-import { isoDateDiff } from "../../../../../../lib/isoDateDiff";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { isoDateDiff } from "@/lib/isoDateDiff";
+import { api, trpc } from "@/lib/singletons";
 import useChat from "../../../../../hooks/useChat";
 import { useAuth } from "../../../../../providers/auth/auth-context";
 import type {
@@ -14,7 +13,7 @@ import type {
   MessageGroup,
   PendingMessage,
 } from "../../../../../types";
-import MessageInput from "./-components/Input";
+import Editor from "./-components/Editor";
 import MessageList from "./-components/MessageList";
 
 export const MESSAGE_LIMIT = 30;
@@ -40,7 +39,7 @@ function RouteComponent() {
   const queryClient = useQueryClient();
   const { data, hasNextPage, isFetchingNextPage, refetch, fetchNextPage } =
     useSuspenseInfiniteQuery(
-      trpcQuery.channels.messages.infiniteQueryOptions(
+      trpc.channels.messages.infiniteQueryOptions(
         {
           channelId,
           limit: MESSAGE_LIMIT,
@@ -73,6 +72,7 @@ function RouteComponent() {
         channelId,
         conversationId: null,
         content,
+        attachments: [],
         updatedAt: now,
         createdAt: now,
         authorId: user.id,
@@ -87,9 +87,7 @@ function RouteComponent() {
     setPendingMessages((prev) => prev.filter((msg) => msg.tempId !== tempId));
   };
 
-  const sendMessageMutation = useMutation(
-    trpcQuery.messages.create.mutationOptions(),
-  );
+  const sendMessageMutation = api.useMutation("post", "/messages");
 
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -108,7 +106,7 @@ function RouteComponent() {
               removePendingMessage(tempId);
             }
             queryClient.setQueryData(
-              trpcQuery.channels.messages.infiniteQueryKey({
+              trpc.channels.messages.infiniteQueryKey({
                 channelId,
                 limit: MESSAGE_LIMIT,
               }),
@@ -158,13 +156,21 @@ function RouteComponent() {
     },
   });
 
-  const handleSendMessage = (content: string) => {
+  const handleSendMessage = async (content: string, attachments: File[]) => {
     const tempId = Math.random().toString(36);
     addPendingMessage(tempId, content);
+
+    const form = new FormData();
+    form.append("metaId", channelId);
+    form.append("metaType", "channel");
+    form.append("tempId", tempId);
+    form.append("contents", content);
+    attachments.forEach((file) => {
+      form.append("files", file);
+    });
+
     sendMessageMutation.mutate({
-      meta: { type: "channel", id: channelId },
-      tempId,
-      content,
+      body: form,
     });
   };
 
@@ -203,19 +209,18 @@ function RouteComponent() {
     return messageGroupList;
   }, [data.pages, pendingMessages]);
 
+  console.log(messageGroupList);
+
   return (
     <article className="relative flex grow flex-col overflow-y-hidden">
-      <div className="relative my-3 flex grow flex-col overflow-y-hidden">
-        {
-          <MessageList
-            messageGroups={messageGroupList}
-            onLoadMore={handleLoadMore}
-          />
-        }
+      <div className="relative flex grow flex-col overflow-y-hidden pt-3">
+        <MessageList
+          messageGroups={messageGroupList}
+          hasMore={hasNextPage}
+          onLoadMore={handleLoadMore}
+        />
       </div>
-      <section className="px-4 pb-4">
-        <MessageInput onSend={handleSendMessage} />
-      </section>
+      <Editor onSend={handleSendMessage} />
     </article>
   );
 }

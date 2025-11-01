@@ -7,7 +7,8 @@
     "dev": "turbo run dev",
     "check-types": "turbo run check-types",
     "biome": "biome check .",
-    "biome:fix": "biome check . --write"
+    "biome:fix": "biome check . --write",
+    "api-types:export": "turbo run api-types:export"
   },
   "devDependencies": {
     "@biomejs/biome": "2.3.0",

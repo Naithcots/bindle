@@ -1,11 +1,11 @@
 import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import { createRootRouteWithContext, Outlet } from "@tanstack/react-router";
 import { TanStackRouterDevtools } from "@tanstack/react-router-devtools";
-import type { queryClient, trpcQuery } from "../../lib/trpc";
+import type { queryClient, trpc } from "@/lib/singletons";
 import type { AuthContext } from "../providers/auth/auth-context";
 
 interface RootContext {
-  trpc: typeof trpcQuery;
+  trpc: typeof trpc;
   queryClient: typeof queryClient;
   auth: AuthContext;
 }

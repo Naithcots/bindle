@@ -1,6 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { trpcQuery } from "../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import { useAuth } from "../../../providers/auth/auth-context";
 
 export const Route = createFileRoute("/_auth/conversations/$conversationId")({
@@ -19,7 +19,7 @@ function RouteComponent() {
   const { conversationId } = Route.useParams();
   const { user } = useAuth();
   const { data } = useSuspenseQuery(
-    trpcQuery.conversations.get.queryOptions(conversationId),
+    trpc.conversations.get.queryOptions(conversationId),
   );
 
   const name =
@@ -30,8 +30,8 @@ function RouteComponent() {
 
   return (
     <div className="flex h-full flex-col">
-      <section className="bg-base-200 flex items-center justify-between px-4 py-3">
-        <h3 className="text-lg font-semibold">{name}</h3>
+      <section className="flex items-center justify-between bg-base-200 px-4 py-3">
+        <h3 className="font-semibold text-lg">{name}</h3>
       </section>
       <Outlet />
     </div>

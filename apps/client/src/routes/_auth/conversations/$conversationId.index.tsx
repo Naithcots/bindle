@@ -5,12 +5,12 @@ import {
 } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { isoDateDiff } from "../../../../lib/isoDateDiff";
-import { trpcQuery } from "../../../../lib/trpc";
+import { isoDateDiff } from "@/lib/isoDateDiff";
+import { trpc } from "@/lib/singletons";
 import useChat from "../../../hooks/useChat";
 import { useAuth } from "../../../providers/auth/auth-context";
 import type { Message, MessageGroup, PendingMessage } from "../../../types";
-import MessageInput from "../servers/$serverId/channels/-components/Input";
+import Editor from "../servers/$serverId/channels/-components/Editor";
 import MessageList from "../servers/$serverId/channels/-components/MessageList";
 
 const MESSAGE_LIMIT = 50;
@@ -24,7 +24,7 @@ function RouteComponent() {
   const { conversationId } = Route.useParams();
   const queryClient = useQueryClient();
   const messagePagesQuery = useSuspenseInfiniteQuery(
-    trpcQuery.conversations.messages.infiniteQueryOptions(
+    trpc.conversations.messages.infiniteQueryOptions(
       {
         conversationId,
         limit: MESSAGE_LIMIT,
@@ -93,7 +93,7 @@ function RouteComponent() {
               removePendingMessage(tempId);
             }
             queryClient.setQueryData(
-              trpcQuery.conversations.messages.infiniteQueryKey({
+              trpc.conversations.messages.infiniteQueryKey({
                 conversationId,
                 limit: MESSAGE_LIMIT,
               }),
@@ -144,7 +144,7 @@ function RouteComponent() {
   });
 
   const sendMessageMutation = useMutation(
-    trpcQuery.messages.create.mutationOptions(),
+    trpc.messages.create.mutationOptions(),
   );
 
   const handleSendMessage = (content: string) => {
@@ -196,14 +196,10 @@ function RouteComponent() {
         <MessageList
           messageGroups={messageGroupList}
           onLoadMore={handleLoadMore}
-          actions={{
-            afterEdit: () => messagePagesQuery.refetch(),
-            afterRemove: () => messagePagesQuery.refetch(),
-          }}
         />
       </div>
       <section className="px-4 pb-4">
-        <MessageInput onSend={handleSendMessage} />
+        <Editor onSend={handleSendMessage} />
       </section>
     </article>
   );

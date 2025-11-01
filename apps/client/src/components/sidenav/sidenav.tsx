@@ -1,17 +1,17 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
-import { trpcQuery } from "../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import ReactLogo from "../../assets/react.svg";
 import { toggleAppDrawer } from "../drawer/lib";
 import styles from "./sidenav.module.css";
 import Tooltip from "./tooltip";
 
 const Sidenav = () => {
-  const { data } = useSuspenseQuery(trpcQuery.auth.servers.queryOptions());
+  const { data } = useSuspenseQuery(trpc.auth.servers.queryOptions());
 
   return (
-    <nav className="bg-base-300 rounded-br-box flex">
+    <nav className="flex rounded-br-box bg-base-300">
       <div className="flex flex-col p-2">
         <HomeLink />
         <div className="d-divider mt-1 mb-2" />
@@ -24,7 +24,7 @@ const Sidenav = () => {
           <Link
             to="/actions/servers"
             onClick={toggleAppDrawer}
-            className="d-btn bg-base-100 hover:bg-success d-btn-circle h-12 w-12"
+            className="d-btn d-btn-circle h-12 w-12 bg-base-100 hover:bg-success"
           >
             <PlusIcon />
           </Link>
@@ -39,7 +39,7 @@ const HomeLink = () => {
     <Tooltip text="Home">
       <Link to="/">
         <div className="d-avatar">
-          <div className="bg-primary h-12 w-12 rounded-full p-2">
+          <div className="h-12 w-12 rounded-full bg-primary p-2">
             <img src={ReactLogo} alt="Home Logo" />
           </div>
         </div>
@@ -59,7 +59,7 @@ const ServerLink = ({
     <Tooltip text={serverName}>
       <Link to={`/servers/$serverId`} params={{ serverId }} className="group">
         <div className="d-avatar d-avatar-placeholder">
-          <div className="bg-secondary text-secondary-content h-12 w-12 rounded-full p-2 group-data-[status=active]:border group-data-[status=active]:border-white">
+          <div className="h-12 w-12 rounded-full bg-secondary p-2 text-secondary-content group-data-[status=active]:border group-data-[status=active]:border-white">
             <span className="text-xl uppercase">
               {serverName.substring(0, 2)}
             </span>

@@ -24,6 +24,12 @@ type MessageData = {
   authorId: string;
   channelId: string | null;
   conversationId: string | null;
+  attachments: {
+    id: string;
+    url: string;
+    mimeType: string;
+    size: number;
+  }[];
   sender: {
     nickname: string;
     avatarUrl: string | null;

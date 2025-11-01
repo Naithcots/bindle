@@ -1,10 +1,10 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { trpc } from "../../../../../lib/trpc";
+import { trpcClient } from "@/lib/singletons";
 
 export const Route = createFileRoute("/_auth/servers/$serverId")({
   beforeLoad: async ({ params: { serverId } }) => {
     try {
-      await trpc.servers.get.query(serverId);
+      await trpcClient.servers.get.query(serverId);
     } catch {
       throw redirect({ to: "/" });
     }

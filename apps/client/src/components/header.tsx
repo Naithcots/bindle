@@ -2,7 +2,7 @@ import { toggleAppDrawer } from "./drawer/lib";
 
 export default function Header() {
   return (
-    <header className="d-navbar bg-base-200 min-h-14 p-4 shadow-sm">
+    <header className="d-navbar min-h-14 bg-base-200 p-4 shadow-sm">
       <button type="button" onClick={toggleAppDrawer}>
         <svg
           role="img"

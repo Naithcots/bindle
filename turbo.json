@@ -25,6 +25,10 @@
       "cache": false,
       "dependsOn": ["^db:generate"]
     },
+    "api-types:export": {
+      "cache": false,
+      "persistent": false
+    },
     "db:generate": {
       "cache": false
     },

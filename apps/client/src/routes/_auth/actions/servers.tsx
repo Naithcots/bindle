@@ -1,7 +1,7 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { trpcQuery } from "../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import PublicServers from "../-components/public-servers";
 
 export const Route = createFileRoute("/_auth/actions/servers")({
@@ -17,7 +17,7 @@ function RouteComponent() {
   return (
     <main className="p-4">
       <article>
-        <h2 className="mb-4 text-3xl font-bold">Server Actions</h2>
+        <h2 className="mb-4 font-bold text-3xl">Server Actions</h2>
         <div className="space-y-5">
           <NewServerSection />
           <ServerSection />
@@ -30,7 +30,7 @@ function RouteComponent() {
 function NewServerSection() {
   return (
     <section>
-      <h3 className="text-xl font-semibold">Create New</h3>
+      <h3 className="font-semibold text-xl">Create New</h3>
       <NewServerForm />
     </section>
   );
@@ -52,7 +52,7 @@ function NewServerForm() {
   });
 
   const createServerMutation = useMutation(
-    trpcQuery.servers.create.mutationOptions(),
+    trpc.servers.create.mutationOptions(),
   );
 
   return (
@@ -104,7 +104,7 @@ function NewServerForm() {
 function ServerSection() {
   return (
     <section>
-      <h3 className="mb-1 text-xl font-semibold">Browse</h3>
+      <h3 className="mb-1 font-semibold text-xl">Browse</h3>
       <PublicServers />
     </section>
   );

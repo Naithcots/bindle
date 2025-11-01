@@ -1,34 +1,24 @@
+import type { File } from "@repo/db";
 import { TRPCError } from "@trpc/server";
-import DOMPurify from "dompurify";
-import { JSDOM } from "jsdom";
 import { z } from "zod";
 import { broadcast } from "../../../lib/roomManager.ts";
+import { uploadFile } from "../../../lib/storage.ts";
 import { protectedProcedure, router } from "../../index.ts";
-
-const window = new JSDOM("").window;
-
-// @ts-expect-error DOMPurify types do not support passing a window instance
-const { sanitize } = DOMPurify(window);
+import { messageOutput } from "../../shared/output/message-output.ts";
+import { createMessageInput } from "./input/create-input.ts";
 
 export const messagesRouter = router({
   create: protectedProcedure
-    .input(
-      z.object({
-        meta: z.object({
-          id: z.string(),
-          type: z.enum(["channel", "conversation"]),
-        }),
-        tempId: z.string(),
-        content: z.string().min(1).max(4096),
-      }),
-    )
-    .mutation(
-      async ({ input: { meta, tempId, content }, ctx: { prisma, user } }) => {
-        switch (meta.type) {
+    .input(createMessageInput)
+    .output(messageOutput)
+    .mutation(async ({ input, ctx: { prisma, user } }) => {
+      return {};
+      return prisma.$transaction(async (tx) => {
+        switch (input.metaType) {
           case "channel": {
-            const channel = await prisma.channel.findUnique({
+            const channel = await tx.channel.findUnique({
               where: {
-                id: meta.id,
+                id: input.metaId,
                 server: { members: { some: { id: user.id } } },
               },
             });
@@ -36,8 +26,11 @@ export const messagesRouter = router({
             break;
           }
           case "conversation": {
-            const conversation = await prisma.conversation.findUnique({
-              where: { id: meta.id, participants: { some: { id: user.id } } },
+            const conversation = await tx.conversation.findUnique({
+              where: {
+                id: input.metaId,
+                participants: { some: { id: user.id } },
+              },
             });
             if (!conversation) throw new TRPCError({ code: "NOT_FOUND" });
             break;
@@ -48,16 +41,14 @@ export const messagesRouter = router({
 
         const {
           author: { profile },
-          createdAt,
-          updatedAt,
           ...message
-        } = await prisma.message.create({
+        } = await tx.message.create({
           data: {
-            content: sanitize(content),
+            content: contents,
             authorId: user.id,
-            ...(meta.type === "channel"
-              ? { channelId: meta.id }
-              : { conversationId: meta.id }),
+            ...(input.metaType === "channel"
+              ? { channelId: input.metaId }
+              : { conversationId: input.metaId }),
           },
           include: {
             author: {
@@ -73,7 +64,45 @@ export const messagesRouter = router({
           },
         });
 
-        const avatarUrl = profile?.avatar?.url || null;
+        const uploadMutations = files.map(async (file) => {
+          const data = await file.arrayBuffer();
+          const buffer = Buffer.from(data);
+          const response = await uploadFile(buffer, file.type, file.name);
+          return { response, file };
+        });
+        let fileResults: File[] = [];
+        try {
+          const uploadMutationResults = await Promise.all(uploadMutations);
+          const fileQueries = uploadMutationResults.map(({ response, file }) =>
+            tx.file.create({
+              data: {
+                url: response.url,
+                mimeType: file.type,
+                size: file.size,
+                uploaderId: user.id,
+                messageAttachments: {
+                  connect: {
+                    id: message.id,
+                  },
+                },
+              },
+            }),
+          );
+          fileResults = await Promise.all(fileQueries);
+        } catch (e) {
+          console.error(e);
+          throw new TRPCError({
+            code: "INTERNAL_SERVER_ERROR",
+            message: "Failed to create message attachments.",
+          });
+        }
+
+        const attachments = fileResults.map((file) => ({
+          id: file.id,
+          url: file.url,
+          mimeType: file.mimeType,
+          size: file.size,
+        }));
 
         broadcast({
           message: {
@@ -81,18 +110,32 @@ export const messagesRouter = router({
             payload: {
               data: {
                 ...message,
-                createdAt: createdAt.toISOString(),
-                updatedAt: updatedAt.toISOString(),
-                sender: { nickname: profile.nickname, avatarUrl },
+                createdAt: message.createdAt.toISOString(),
+                updatedAt: message.updatedAt.toISOString(),
+                attachments,
+                sender: {
+                  nickname: profile.nickname,
+                  avatarUrl: profile?.avatar?.url || null,
+                },
               },
-              tempId,
+              tempId: input.tempId,
             },
           },
-          room: { id: meta.id, type: meta.type },
+          room: { id: input.metaId, type: input.metaType },
         });
-        return message;
-      },
-    ),
+
+        return {
+          ...message,
+          sender: {
+            nickname: profile.nickname,
+            avatarUrl: profile?.avatar?.url || null,
+          },
+          createdAt: message.createdAt.toISOString(),
+          updatedAt: message.updatedAt.toISOString(),
+          attachments,
+        };
+      });
+    }),
   update: protectedProcedure
     .input(
       z.object({
@@ -100,11 +143,10 @@ export const messagesRouter = router({
         content: z.string().min(1).max(4096),
       }),
     )
+    .output(messageOutput)
     .mutation(async ({ input: { id, content }, ctx: { prisma, user } }) => {
       const {
         author: { profile },
-        createdAt,
-        updatedAt,
         ...message
       } = await prisma.message.update({
         where: {
@@ -115,6 +157,7 @@ export const messagesRouter = router({
           content,
         },
         include: {
+          attachments: true,
           author: {
             include: {
               profile: {
@@ -155,16 +198,25 @@ export const messagesRouter = router({
                 nickname: profile.nickname,
                 avatarUrl: profile?.avatar?.url || null,
               },
-              createdAt: createdAt.toISOString(),
-              updatedAt: updatedAt.toISOString(),
+              createdAt: message.createdAt.toISOString(),
+              updatedAt: message.updatedAt.toISOString(),
             },
           },
         },
       });
-      return message;
+      return {
+        ...message,
+        sender: {
+          nickname: profile.nickname,
+          avatarUrl: profile?.avatar?.url || null,
+        },
+        createdAt: message.createdAt.toISOString(),
+        updatedAt: message.updatedAt.toISOString(),
+      };
     }),
   delete: protectedProcedure
     .input(z.string())
+    .output(z.object({ success: z.boolean() }))
     .mutation(async ({ input, ctx: { prisma, user } }) => {
       const {
         author: { profile },
@@ -207,6 +259,7 @@ export const messagesRouter = router({
             tempId: "",
             data: {
               ...message,
+              attachments: [],
               sender: { nickname: profile.nickname, avatarUrl },
               createdAt: createdAt.toISOString(),
               updatedAt: updatedAt.toISOString(),

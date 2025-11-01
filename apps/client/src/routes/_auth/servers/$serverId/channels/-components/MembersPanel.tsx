@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
 import type { inferOutput } from "@trpc/tanstack-react-query";
-import { trpcQuery } from "../../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import Avatar from "../../../../../../components/avatar";
 
 interface MembersPanelProps {
@@ -13,7 +13,7 @@ export default function MembersPanel({ showMembers }: MembersPanelProps) {
   if (!serverId) throw new Error("serverId is required");
 
   const { data: members } = useSuspenseQuery(
-    trpcQuery.servers.memberList.queryOptions({ serverId }),
+    trpc.servers.memberList.queryOptions({ serverId }),
   );
 
   const sharedClasses = "bg-base-200 h-full duration-150";
@@ -38,13 +38,13 @@ export default function MembersPanel({ showMembers }: MembersPanelProps) {
 function MemberList({
   members,
 }: {
-  members: inferOutput<typeof trpcQuery.servers.memberList>;
+  members: inferOutput<typeof trpc.servers.memberList>;
 }) {
   return (
     <div className="h-full space-y-4 overflow-y-auto p-4">
       {members.map((member) => (
         <div key={member.id} className="flex items-center gap-x-3">
-          <Avatar name={member.nickname || "Unknown"} src={member.avatarUrl} />
+          <Avatar text={member.nickname || "Unknown"} src={member.avatarUrl} />
           <p className="font-semibold">{member.nickname}</p>
         </div>
       ))}

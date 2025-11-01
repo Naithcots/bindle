@@ -24,7 +24,7 @@ export default function DrawerMobile() {
             aria-label="close sidebar"
             className="d-drawer-overlay"
           />
-          <div className="text-base-content bg-base-200 flex h-full w-4/5 flex-col">
+          <div className="flex h-full w-4/5 flex-col bg-base-200 text-base-content">
             <div className="flex grow">
               <Sidenav />
               <Aside />

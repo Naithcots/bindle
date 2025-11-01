@@ -3,6 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
+    "api-types:export": "openapi-typescript http://localhost:8080/docs-json -o src/api.ts",
     "dev": "tsc --watch",
     "build": "tsc",
     "check-types": "tsc --noEmit",
@@ -10,11 +11,19 @@
     "lint": "eslint ."
   },
   "exports": {
-    "./ws": "./dist/ws.js"
+    "./ws": {
+      "default": "./dist/ws.js",
+      "types": "./src/ws.ts"
+    },
+    "./api": {
+      "default": "./dist/api.js",
+      "types": "./src/api.ts"
+    }
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "eslint": "^9.37.0",
+    "openapi-typescript": "^7.10.1",
     "typescript": "^5.9.2"
   }
 }

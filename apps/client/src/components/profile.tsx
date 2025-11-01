@@ -7,14 +7,14 @@ export default function Profile() {
   const { user } = useAuth();
 
   return (
-    <div className="rounded-box border-base-100 bg-base-300 m-2 flex items-center border p-3">
+    <div className="m-2 flex items-center rounded-box border border-base-100 bg-base-300 p-3">
       <div className="grow">
-        <Avatar name={user?.nickname || "User"} src={user?.avatarUrl || null} />
+        <Avatar text={user?.nickname || "User"} src={user?.avatarUrl || null} />
         <span className="ml-2 font-semibold">{user?.nickname || "User"}</span>
       </div>
       <Link
         to="/settings"
-        className="d-btn bg-base-100 hover:bg-base-200 d-btn-square"
+        className="d-btn d-btn-square bg-base-100 hover:bg-base-200"
       >
         <CogIcon />
       </Link>

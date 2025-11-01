@@ -1,5 +1,5 @@
 import { createContext, useContext } from "react";
-import type { Outputs } from "../../../lib/trpc";
+import type { Outputs } from "@/lib/singletons";
 
 export type AuthUser = Outputs["auth"]["current"];
 

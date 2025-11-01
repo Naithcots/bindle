@@ -12,7 +12,7 @@ function RouteComponent() {
 
   return (
     <main className="m-4">
-      <h2 className="text-2xl font-bold">Settings</h2>
+      <h2 className="font-bold text-2xl">Settings</h2>
       <ul className="my-4 space-y-2 md:max-w-sm">
         <li>
           <Link

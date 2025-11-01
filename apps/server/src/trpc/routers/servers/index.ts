@@ -1,7 +1,7 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { protectedProcedure, router } from "../../index.ts";
-import { userOutput } from "../../shared/output/user.output.ts";
+import { userOutput } from "../../shared/output/user-output.ts";
 
 export const serversRouter = router({
   list: protectedProcedure

@@ -1,14 +1,14 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import FriendCard from "./FriendCard";
 
 export default function FriendList() {
   const navigate = useNavigate();
-  const friendsQuery = useQuery(trpcQuery.auth.friends.queryOptions());
+  const friendsQuery = useQuery(trpc.auth.friends.queryOptions());
 
   const directMessageMutation = useMutation(
-    trpcQuery.conversations.upsertDirect.mutationOptions({
+    trpc.conversations.upsertDirect.mutationOptions({
       onSuccess: (data) => {
         navigate({
           to: "/conversations/$conversationId",
@@ -19,7 +19,7 @@ export default function FriendList() {
   );
 
   const removeFriendMutation = useMutation(
-    trpcQuery.users.removeFriend.mutationOptions({
+    trpc.users.removeFriend.mutationOptions({
       onSuccess: () => {
         friendsQuery.refetch();
       },
@@ -28,7 +28,7 @@ export default function FriendList() {
 
   return (
     <section className="mt-4">
-      <h3 className="text-xl font-semibold">Friend List</h3>
+      <h3 className="font-semibold text-xl">Friend List</h3>
       {friendsQuery.data?.length === 0 && <p>No Friends added yet.</p>}
       <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-2">
         {friendsQuery.data?.map((profile) => (

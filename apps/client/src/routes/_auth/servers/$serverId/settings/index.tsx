@@ -2,7 +2,7 @@ import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangleIcon, DoorOpenIcon, XIcon } from "lucide-react";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import Modal from "../../../../../components/modal";
 import { useAuth } from "../../../../../providers/auth/auth-context";
 
@@ -13,13 +13,11 @@ export const Route = createFileRoute("/_auth/servers/$serverId/settings/")({
 function RouteComponent() {
   const { serverId } = Route.useParams();
   const { user } = useAuth();
-  const { data } = useSuspenseQuery(
-    trpcQuery.servers.get.queryOptions(serverId),
-  );
+  const { data } = useSuspenseQuery(trpc.servers.get.queryOptions(serverId));
   const navigate = Route.useNavigate();
 
   const leaveServerMutation = useMutation(
-    trpcQuery.servers.leave.mutationOptions({
+    trpc.servers.leave.mutationOptions({
       onSuccess: () => {
         navigate({ to: "/" });
       },
@@ -30,10 +28,10 @@ function RouteComponent() {
 
   return (
     <main className="p-4">
-      <h2 className="mb-3 text-2xl font-bold">{data.name}</h2>
+      <h2 className="mb-3 font-bold text-2xl">{data.name}</h2>
       {isOwner && <OwnerZone />}
       <section className="mb-3">
-        <h3 className="mb-1 text-lg font-semibold">General</h3>
+        <h3 className="mb-1 font-semibold text-lg">General</h3>
         <ul>
           <li>
             <button
@@ -58,11 +56,9 @@ function OwnerZone() {
 
   const [deleteServerDialogOpen, setDeleteServerDialogOpen] = useState(false);
 
-  const { data } = useSuspenseQuery(
-    trpcQuery.servers.get.queryOptions(serverId),
-  );
+  const { data } = useSuspenseQuery(trpc.servers.get.queryOptions(serverId));
   const deleteServerMutation = useMutation(
-    trpcQuery.servers.delete.mutationOptions({
+    trpc.servers.delete.mutationOptions({
       onSuccess: () => {
         navigate({ to: "/" });
       },
@@ -71,7 +67,7 @@ function OwnerZone() {
 
   return (
     <section className="mb-3">
-      <h3 className="mb-1 text-lg font-semibold">Owner Zone</h3>
+      <h3 className="mb-1 font-semibold text-lg">Owner Zone</h3>
       <ul>
         <li>
           <button
@@ -89,7 +85,7 @@ function OwnerZone() {
         onClose={() => setDeleteServerDialogOpen(false)}
       >
         <div className="d-modal-box">
-          <h3 className="text-lg font-bold">Delete {data.name}?</h3>
+          <h3 className="font-bold text-lg">Delete {data.name}?</h3>
           <p className="py-4">
             This action cannot be undone. This will permanently delete the
             server and remove all of its members.

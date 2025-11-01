@@ -16,6 +16,9 @@
         "rules": {
             "security": {
                 "noDangerouslySetInnerHtml": "off"
+            },
+            "nursery": {
+                "useSortedClasses": "error"
             }
         }
     }

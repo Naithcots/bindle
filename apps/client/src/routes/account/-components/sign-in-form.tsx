@@ -2,8 +2,8 @@ import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import type { z } from "zod";
+import { trpc } from "@/lib/singletons";
 import { signInInput } from "../../../../../server/src/trpc/routers/auth/input/sign-in.input";
-import { trpcQuery } from "../../../../lib/trpc";
 import { useAuth } from "../../../providers/auth/auth-context";
 import FieldInfo from "./field-info";
 
@@ -18,7 +18,7 @@ const defaultValues: FormValues = {
 export default function SignInForm() {
   const navigate = useNavigate();
   const auth = useAuth();
-  const signInMutation = useMutation(trpcQuery.auth.signIn.mutationOptions());
+  const signInMutation = useMutation(trpc.auth.signIn.mutationOptions());
 
   const form = useForm({
     defaultValues: defaultValues,

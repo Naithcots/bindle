@@ -1,7 +1,7 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import type { FormEventHandler } from "react";
-import { trpcQuery } from "../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import uploadProfileAvatar from "../../../api/queries/uploadProfileAvatar";
 import Avatar from "../../../components/avatar";
 
@@ -13,9 +13,7 @@ export const Route = createFileRoute("/_auth/settings/profile")({
 });
 
 function RouteComponent() {
-  const currentUserQuery = useSuspenseQuery(
-    trpcQuery.auth.current.queryOptions(),
-  );
+  const currentUserQuery = useSuspenseQuery(trpc.auth.current.queryOptions());
   const uploadAvatarMutation = useMutation({
     mutationKey: ["upload-avatar"],
     mutationFn: uploadProfileAvatar,
@@ -33,10 +31,10 @@ function RouteComponent() {
   return (
     <div className="p-4">
       <article className="space-y-2">
-        <h3 className="text-xl font-semibold">Avatar Upload</h3>
+        <h3 className="font-semibold text-xl">Avatar Upload</h3>
         <Avatar
           src={currentUserQuery.data?.avatarUrl ?? null}
-          name={currentUserQuery.data?.nickname ?? "User"}
+          text={currentUserQuery.data?.nickname ?? "User"}
           size="xl"
         />
         <form

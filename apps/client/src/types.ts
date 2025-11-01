@@ -1,9 +1,7 @@
 import type { inferOutput } from "@trpc/tanstack-react-query";
-import type { trpcQuery } from "../lib/trpc";
+import type { trpc } from "@/lib/singletons";
 
-type MessageOutput = inferOutput<
-  typeof trpcQuery.channels.messages
->["data"][number];
+type MessageOutput = inferOutput<typeof trpc.channels.messages>["data"][number];
 
 export interface SentMessage extends MessageOutput {
   type: "sent";

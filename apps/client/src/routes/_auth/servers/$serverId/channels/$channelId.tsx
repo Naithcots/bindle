@@ -2,7 +2,7 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
 import { FileTextIcon, MessageSquareTextIcon, UsersIcon } from "lucide-react";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import MembersPanel from "./-components/MembersPanel";
 import RemoveChannelButton from "./-components/RemoveChannelButton";
 import UpdateChannelButton from "./-components/UpdateChannelButton";
@@ -21,7 +21,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { serverId, channelId } = Route.useParams();
   const { data: channel } = useSuspenseQuery(
-    trpcQuery.channels.get.queryOptions(channelId),
+    trpc.channels.get.queryOptions(channelId),
   );
 
   const [showMembers, setShowMembers] = useState(false);
@@ -30,7 +30,7 @@ function RouteComponent() {
   return (
     <article className="flex h-full flex-col">
       <section className="flex items-center justify-between px-4 py-3">
-        <h3 className="text-lg font-semibold">{channel.name}</h3>
+        <h3 className="font-semibold text-lg">{channel.name}</h3>
         <div className="space-x-2">
           <button
             type="button"

@@ -3,7 +3,7 @@ import { TRPCError } from "@trpc/server";
 import bcrypt from "bcryptjs";
 import z from "zod";
 import { protectedProcedure, publicProcedure, router } from "../../index.ts";
-import { userOutput } from "../../shared/output/user.output.ts";
+import { userOutput } from "../../shared/output/user-output.ts";
 import { signInInput } from "./input/sign-in.input.ts";
 import { signUpInput } from "./input/sign-up.input.ts";
 import { pendingFriendRequestsOutput } from "./output/pending-friend-requests.output.ts";

@@ -2,7 +2,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { EditIcon, TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import Modal from "../../../../../../components/modal";
 
 const DIALOG_ID = "update-channel-modal";
@@ -23,15 +23,15 @@ export default function UpdateChannelButton({
   const router = useRouter();
   const queryClient = useQueryClient();
   const { error, isPending, mutate } = useMutation(
-    trpcQuery.channels.update.mutationOptions({
+    trpc.channels.update.mutationOptions({
       onSuccess: () => {
         setUpdateChannelDialogOpen(false);
         router.invalidate();
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.channels.get.queryKey(channelId),
+          queryKey: trpc.channels.get.queryKey(channelId),
         });
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.servers.channelList.queryKey({ serverId }),
+          queryKey: trpc.servers.channelList.queryKey({ serverId }),
         });
       },
     }),
@@ -52,7 +52,7 @@ export default function UpdateChannelButton({
         onClose={() => setUpdateChannelDialogOpen(false)}
       >
         <div className="d-modal-box">
-          <h3 className="text-lg font-bold">Update Channel</h3>
+          <h3 className="font-bold text-lg">Update Channel</h3>
           <form
             onSubmit={(e) => {
               e.preventDefault();

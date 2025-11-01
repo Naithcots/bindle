@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { trpc } from "../../../lib/trpc";
+import { trpcClient } from "@/lib/singletons";
 import { AuthContext } from "./auth-context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -19,7 +19,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const token = localStorage.getItem("token");
     if (token) {
-      trpc.auth.current
+      trpcClient.auth.current
         .query()
         .then((data) => setUser(data))
         .catch(() => setUser(null))

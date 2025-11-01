@@ -10,7 +10,7 @@ export const Route = createFileRoute("/_auth/actions/friends/")({
 function RouteComponent() {
   return (
     <article className="h-full overflow-y-auto p-4">
-      <h2 className="text-2xl font-bold">Friends</h2>
+      <h2 className="font-bold text-2xl">Friends</h2>
       <p className="mt-2">Manage your friends here.</p>
       <FriendList />
       <PendingFriends />

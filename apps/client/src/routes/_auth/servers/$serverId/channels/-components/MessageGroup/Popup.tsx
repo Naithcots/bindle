@@ -16,7 +16,7 @@ export default function MessageGroupPopup({
   onMore,
 }: PopupProps) {
   return (
-    <div className="absolute top-0 right-4 hidden -translate-y-1/2 space-x-1 group-hover:block group-focus:block">
+    <div className="-translate-y-1/2 absolute top-0 right-4 hidden space-x-1 group-hover:block group-focus:block">
       {isAuthor && (
         <button
           type="button"

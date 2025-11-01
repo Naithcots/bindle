@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import useDebounce from "../../../../../hooks/useDebounce";
 import FriendCard from "./FriendCard";
 
@@ -10,7 +10,7 @@ export default function FriendSearch() {
   const debouncedInput = useDebounce({ value: input, delay: 500 });
 
   const searchProfilesQuery = useQuery(
-    trpcQuery.users.searchProfiles.queryOptions(
+    trpc.users.searchProfiles.queryOptions(
       { nickname: debouncedInput },
       {
         enabled: debouncedInput.trim().length > 0,
@@ -19,31 +19,31 @@ export default function FriendSearch() {
   );
 
   const sendRequestMutation = useMutation(
-    trpcQuery.users.sendFriendRequest.mutationOptions({
+    trpc.users.sendFriendRequest.mutationOptions({
       onSuccess: () => {
         searchProfilesQuery.refetch();
       },
     }),
   );
   const acceptRequestMutation = useMutation(
-    trpcQuery.users.acceptFriendRequest.mutationOptions({
+    trpc.users.acceptFriendRequest.mutationOptions({
       onSuccess: () => {
         searchProfilesQuery.refetch();
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.auth.pendingFriendRequests.queryKey(),
+          queryKey: trpc.auth.pendingFriendRequests.queryKey(),
         });
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.auth.friends.queryKey(),
+          queryKey: trpc.auth.friends.queryKey(),
         });
       },
     }),
   );
   const rejectRequestMutation = useMutation(
-    trpcQuery.users.rejectFriendRequest.mutationOptions({
+    trpc.users.rejectFriendRequest.mutationOptions({
       onSuccess: () => {
         searchProfilesQuery.refetch();
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.auth.pendingFriendRequests.queryKey(),
+          queryKey: trpc.auth.pendingFriendRequests.queryKey(),
         });
       },
     }),
@@ -51,7 +51,7 @@ export default function FriendSearch() {
 
   return (
     <section className="mt-4">
-      <h3 className="text-xl font-semibold">Search for Friends</h3>
+      <h3 className="font-semibold text-xl">Search for Friends</h3>
       <span className="flex items-center gap-x-2">
         <input
           type="text"

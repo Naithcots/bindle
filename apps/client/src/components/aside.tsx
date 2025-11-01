@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { CogIcon, HouseIcon, SearchIcon, UsersIcon } from "lucide-react";
-import { trpcQuery } from "../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import { useAuth } from "../providers/auth/auth-context";
 import { toggleAppDrawer } from "./drawer/lib";
 
@@ -48,13 +48,11 @@ function RootHeader() {
 
 function ServerHeader({ serverId }: { serverId: string }) {
   const navigate = useNavigate();
-  const { data } = useSuspenseQuery(
-    trpcQuery.servers.get.queryOptions(serverId),
-  );
+  const { data } = useSuspenseQuery(trpc.servers.get.queryOptions(serverId));
 
   return (
     <div className="flex items-center justify-between">
-      <h2 className="text-xl font-semibold">{data.name}</h2>
+      <h2 className="font-semibold text-xl">{data.name}</h2>
       <button
         type="button"
         onClick={() => {
@@ -71,15 +69,13 @@ function ServerHeader({ serverId }: { serverId: string }) {
 
 function RootContent() {
   const { user } = useAuth();
-  const { data } = useSuspenseQuery(
-    trpcQuery.auth.conversations.queryOptions(),
-  );
+  const { data } = useSuspenseQuery(trpc.auth.conversations.queryOptions());
 
   const isEmpty = data.direct.length === 0 && data.group.length === 0;
 
   return (
     <>
-      <h2 className="mb-3 text-xs font-semibold uppercase opacity-75">
+      <h2 className="mb-3 font-semibold text-xs uppercase opacity-75">
         conversations
       </h2>
       <div className="space-y-2 overflow-y-auto">
@@ -91,7 +87,7 @@ function RootContent() {
               to="/conversations/$conversationId"
               params={{ conversationId: id }}
               activeProps={{ className: "bg-primary text-primary-content" }}
-              className="bg-base-100 rounded-box block cursor-pointer px-3 py-2 font-semibold"
+              className="block cursor-pointer rounded-box bg-base-100 px-3 py-2 font-semibold"
               key={id}
             >
               {name ?? otherParticipant?.profile?.nickname ?? "Unknown"}
@@ -103,7 +99,7 @@ function RootContent() {
             to="/conversations/$conversationId"
             params={{ conversationId: id }}
             activeProps={{ className: "bg-primary text-primary-content" }}
-            className="bg-base-100 rounded-box block cursor-pointer px-3 py-2 font-semibold"
+            className="block cursor-pointer rounded-box bg-base-100 px-3 py-2 font-semibold"
             key={id}
           >
             {name ?? "New Group"}
@@ -116,18 +112,18 @@ function RootContent() {
 
 function ServerContent({ serverId }: { serverId: string }) {
   const { data } = useSuspenseQuery(
-    trpcQuery.servers.channelList.queryOptions({ serverId }),
+    trpc.servers.channelList.queryOptions({ serverId }),
   );
 
   return (
     <>
       <div className="mb-1 flex items-center justify-between">
-        <h2 className="text-xs font-semibold uppercase opacity-75">channels</h2>
+        <h2 className="font-semibold text-xs uppercase opacity-75">channels</h2>
         <Link
           to="/servers/$serverId/channels/create"
           onClick={toggleAppDrawer}
           params={{ serverId }}
-          className="d-btn d-btn-circle d-btn-sm inline-block text-xl font-bold"
+          className="d-btn d-btn-circle d-btn-sm inline-block font-bold text-xl"
         >
           +
         </Link>
@@ -140,7 +136,7 @@ function ServerContent({ serverId }: { serverId: string }) {
             activeProps={{ className: "bg-primary text-primary-content" }}
             params={{ serverId, channelId: id }}
             key={id}
-            className="bg-base-100 rounded-box block cursor-pointer px-3 py-2 font-semibold"
+            className="block cursor-pointer rounded-box bg-base-100 px-3 py-2 font-semibold"
           >
             # {name}
           </Link>

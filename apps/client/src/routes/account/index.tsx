@@ -23,7 +23,7 @@ function RouteComponent() {
     <main>
       <Modal id="modal_account" open cancelable={false}>
         <div className="d-modal-box max-w-sm">
-          <h3 className="mb-2 text-lg font-bold">Welcome to Bindle!</h3>
+          <h3 className="mb-2 font-bold text-lg">Welcome to Bindle!</h3>
           {type === "sign-in" ? <SignInForm /> : <SignUpForm />}
           <div className="d-divider">OR</div>
           <div className="space-y-3">

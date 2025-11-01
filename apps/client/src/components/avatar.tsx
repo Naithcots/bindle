@@ -1,12 +1,12 @@
 interface AvatarProps {
-  name: string;
+  text: string;
   src: string | null;
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
 }
 
 export default function Avatar({
-  name,
+  text: name,
   src,
   size = "md",
   className = "",

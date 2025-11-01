@@ -6,7 +6,7 @@ import {
 import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { TriangleAlertIcon } from "lucide-react";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 
 export const Route = createFileRoute(
   "/_auth/servers/$serverId/channels/create",
@@ -21,14 +21,12 @@ function RouteComponent() {
   const { serverId } = Route.useParams();
   const router = useRouter();
   const queryClient = useQueryClient();
-  const { data } = useSuspenseQuery(
-    trpcQuery.servers.get.queryOptions(serverId),
-  );
+  const { data } = useSuspenseQuery(trpc.servers.get.queryOptions(serverId));
   const { error, isPending, mutate } = useMutation(
-    trpcQuery.channels.create.mutationOptions({
+    trpc.channels.create.mutationOptions({
       onSuccess: ({ id }) => {
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.servers.channelList.queryKey({ serverId }),
+          queryKey: trpc.servers.channelList.queryKey({ serverId }),
         });
         router.invalidate();
         router.navigate({
@@ -44,7 +42,7 @@ function RouteComponent() {
   return (
     <main className="p-4">
       <article>
-        <h2 className="text-xl font-semibold">
+        <h2 className="font-semibold text-xl">
           Create channel for {data.name}
         </h2>
         <form

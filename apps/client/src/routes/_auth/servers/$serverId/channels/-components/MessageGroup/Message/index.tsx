@@ -1,7 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useState } from "react";
-import { trpcQuery } from "../../../../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import type { MessageGroup } from "../../../../../../../../types";
 import { shortTime } from "../lib";
 import MessageGroupPopup from "../Popup";
@@ -28,7 +28,7 @@ export default function Message({
   const isEdited = data.createdAt !== data.updatedAt;
 
   const deleteMessageMutation = useMutation(
-    trpcQuery.messages.delete.mutationOptions({
+    trpc.messages.delete.mutationOptions({
       onSuccess: async () => {
         actions?.afterRemove?.(data.id);
         router.invalidate();
@@ -76,9 +76,9 @@ export default function Message({
   return (
     <div
       tabIndex={-1}
-      className="hover:bg-base-200 focus:bg-base-200 group relative col-span-2 grid w-full grid-cols-subgrid items-center px-4 py-0.5"
+      className="group relative col-span-2 grid w-full grid-cols-subgrid items-center px-4 py-0.5 hover:bg-base-200 focus:bg-base-200"
     >
-      <span className="invisible line-clamp-1 h-fit text-[10px] font-semibold opacity-50 group-hover:visible group-focus:visible">
+      <span className="invisible line-clamp-1 h-fit font-semibold text-[10px] opacity-50 group-hover:visible group-focus:visible">
         {shortTime.format(new Date(data.createdAt))}
       </span>
       {mode === "read" && (

@@ -3,8 +3,7 @@ import { useRouter } from "@tanstack/react-router";
 import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { useRef } from "react";
 import type ReactQuill from "react-quill-new";
-import { trpcQuery } from "../../../../../../../../../lib/trpc";
-import QuillEditor from "../../QuillEditor";
+import { trpc } from "@/lib/singletons";
 
 interface MessageEditorProps {
   meta: {
@@ -24,7 +23,7 @@ export default function MessageEditor({
   const quillRef = useRef<ReactQuill | null>(null);
   const router = useRouter();
   const { error, isPending, mutate } = useMutation(
-    trpcQuery.messages.update.mutationOptions({
+    trpc.messages.update.mutationOptions({
       onSuccess: () => {
         afterUpdate?.(meta.messageId);
         router.invalidate();
@@ -40,7 +39,7 @@ export default function MessageEditor({
 
   return (
     <div className="space-y-2 pb-2">
-      <QuillEditor ref={quillRef} defaultValue={defaultValue} />
+      {/* <EditorInput ref={quillRef} defaultValue={defaultValue} /> */}
       {/* <textarea
         disabled={isPending}
         autoFocus

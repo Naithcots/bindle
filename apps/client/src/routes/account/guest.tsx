@@ -1,6 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { trpcQuery } from "../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import Modal from "../../components/modal";
 import { useAuth } from "../../providers/auth/auth-context";
 
@@ -12,9 +12,9 @@ function RouteComponent() {
   const auth = useAuth();
   const navigate = useNavigate();
   const createGuestMutation = useMutation(
-    trpcQuery.auth.signUpGuest.mutationOptions(),
+    trpc.auth.signUpGuest.mutationOptions(),
   );
-  const signInMutation = useMutation(trpcQuery.auth.signIn.mutationOptions());
+  const signInMutation = useMutation(trpc.auth.signIn.mutationOptions());
 
   const isGuestUserCreated =
     createGuestMutation.status === "success" && createGuestMutation.data;
@@ -23,7 +23,7 @@ function RouteComponent() {
     <main>
       <Modal id="modal_account" open cancelable={false}>
         <div className="d-modal-box">
-          <h1 className="mb-2 text-lg font-bold">Create Guest Account</h1>
+          <h1 className="mb-2 font-bold text-lg">Create Guest Account</h1>
           {createGuestMutation.status === "error" && (
             <div className="d-alert d-alert-error">
               An error occurred while creating the guest account. Please try

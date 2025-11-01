@@ -1,32 +1,32 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { trpcQuery } from "../../../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import FriendCard from "./FriendCard";
 
 export default function PendingFriends() {
   const queryClient = useQueryClient();
   const pendingFriendsQuery = useQuery(
-    trpcQuery.auth.pendingFriendRequests.queryOptions(),
+    trpc.auth.pendingFriendRequests.queryOptions(),
   );
 
   const cancelRequestMutation = useMutation(
-    trpcQuery.users.cancelFriendRequest.mutationOptions({
+    trpc.users.cancelFriendRequest.mutationOptions({
       onSuccess: () => {
         pendingFriendsQuery.refetch();
       },
     }),
   );
   const acceptRequestMutation = useMutation(
-    trpcQuery.users.acceptFriendRequest.mutationOptions({
+    trpc.users.acceptFriendRequest.mutationOptions({
       onSuccess: () => {
         pendingFriendsQuery.refetch();
         queryClient.invalidateQueries({
-          queryKey: trpcQuery.auth.friends.queryKey(),
+          queryKey: trpc.auth.friends.queryKey(),
         });
       },
     }),
   );
   const rejectRequestMutation = useMutation(
-    trpcQuery.users.rejectFriendRequest.mutationOptions({
+    trpc.users.rejectFriendRequest.mutationOptions({
       onSuccess: () => {
         pendingFriendsQuery.refetch();
       },
@@ -35,7 +35,7 @@ export default function PendingFriends() {
 
   return (
     <section className="mt-4">
-      <h3 className="text-xl font-semibold">Pending Requests</h3>
+      <h3 className="font-semibold text-xl">Pending Requests</h3>
       <section>
         <h4 className="mt-2 font-semibold">Received Requests</h4>
         {pendingFriendsQuery.data?.received.length === 0 && (

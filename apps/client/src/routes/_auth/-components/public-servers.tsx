@@ -3,16 +3,14 @@ import { useNavigate } from "@tanstack/react-router";
 import type { inferInput, inferOutput } from "@trpc/tanstack-react-query";
 import { AlertTriangleIcon, InfoIcon } from "lucide-react";
 import { useState } from "react";
-import { trpcQuery } from "../../../../lib/trpc";
+import { trpc } from "@/lib/singletons";
 import Avatar from "../../../components/avatar";
 import Modal from "../../../components/modal";
 
 const MODAL_KEY = "server-join-modal";
 
-type ServerListJoinedInput = inferInput<
-  typeof trpcQuery.servers.list
->["joined"];
-type Server = inferOutput<typeof trpcQuery.servers.list>[number];
+type ServerListJoinedInput = inferInput<typeof trpc.servers.list>["joined"];
+type Server = inferOutput<typeof trpc.servers.list>[number];
 
 interface PublicServersProps {
   joined?: ServerListJoinedInput;
@@ -25,12 +23,10 @@ export default function PublicServers({
   const navigate = useNavigate();
 
   const { data: servers } = useSuspenseQuery(
-    trpcQuery.servers.list.queryOptions({ joined }),
+    trpc.servers.list.queryOptions({ joined }),
   );
 
-  const joinServerMutation = useMutation(
-    trpcQuery.servers.join.mutationOptions(),
-  );
+  const joinServerMutation = useMutation(trpc.servers.join.mutationOptions());
 
   const openJoinConfirmDialog = (server: Server) => {
     setSelectedServer(server);
@@ -58,14 +54,14 @@ export default function PublicServers({
 
   return (
     <>
-      <ul className="my-2 grid grid-cols-[repeat(auto-fill,_minmax(100px,_1fr))] gap-2">
+      <ul className="my-2 grid grid-cols-[repeat(auto-fill,minmax(100px,1fr))] gap-2">
         {servers.map((server) => (
           <li
             key={server.id}
-            className="bg-base-200 rounded-box border-base-100 grid place-items-center border p-2 text-center"
+            className="grid place-items-center rounded-box border border-base-100 bg-base-200 p-2 text-center"
           >
-            <Avatar name={server.name} src={null} />
-            <p className="mt-1 text-sm font-semibold">{server.name}</p>
+            <Avatar text={server.name} src={null} />
+            <p className="mt-1 font-semibold text-sm">{server.name}</p>
             <button
               type="button"
               onClick={() => openJoinConfirmDialog(server)}
@@ -84,7 +80,7 @@ export default function PublicServers({
         }}
       >
         <div className="d-modal-box">
-          <h3 className="text-lg font-bold">Join {selectedServer?.name}?</h3>
+          <h3 className="font-bold text-lg">Join {selectedServer?.name}?</h3>
           <p className="py-4">
             Are you sure you want to join the server "{selectedServer?.name}"?
           </p>
