@@ -20,7 +20,6 @@ import { getConfig } from "./lib/configuration.ts";
 import wsPlugin from "./plugins/ws.ts";
 import { authRouter } from "./routes/auth.ts";
 import { messagesRouter } from "./routes/messages.ts";
-import { uploadsRouter } from "./routes/uploads.ts";
 import { createContext } from "./trpc/context.ts";
 import { type AppRouter, appRouter } from "./trpc/routers/index.ts";
 
@@ -71,18 +70,20 @@ server.register(swagger, {
   transform: jsonSchemaTransform,
 });
 
-server.register(swaggerUI, {
-  routePrefix: "/docs",
-});
+if (config.NODE_ENV === "development") {
+  server.register(swaggerUI, {
+    routePrefix: "/docs",
+  });
+}
 
 server.register(wsPlugin);
 server.register(authRouter, { prefix: "/auth" });
-server.register(uploadsRouter, { prefix: "/uploads" });
+// server.register(uploadsRouter, { prefix: "/uploads" });
 server.register(messagesRouter, { prefix: "/messages" });
 
 (async () => {
   try {
-    await server.listen({ port: config.PORT });
+    await server.listen({ host: config.HOST, port: config.PORT });
   } catch (error) {
     server.log.error(error);
     prisma.$disconnect();

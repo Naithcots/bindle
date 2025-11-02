@@ -1,6 +1,7 @@
 import z from "zod";
 
 const schema = z.object({
+  HOST: z.string(),
   PORT: z.coerce.number(),
   NODE_ENV: z.enum(["development", "production"]),
   JWT_SECRET: z.string(),
