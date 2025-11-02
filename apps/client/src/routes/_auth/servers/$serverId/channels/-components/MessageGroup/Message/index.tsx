@@ -1,10 +1,13 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { EditorContent, useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { useEffect, useState } from "react";
 import { trpc } from "@/lib/singletons";
 import type { MessageGroup } from "../../../../../../../../types";
 import { shortTime } from "../lib";
 import MessageGroupPopup from "../Popup";
+import Attachments from "./Attachments";
 import MessageEditor from "./Editor";
 
 interface MessageProps {
@@ -27,6 +30,12 @@ export default function Message({
   const [mode, setMode] = useState<"read" | "edit">("read");
   const isEdited = data.createdAt !== data.updatedAt;
 
+  const readOnlyEditor = useEditor({
+    extensions: [StarterKit],
+    content: JSON.parse(data.content),
+    editable: false,
+  });
+
   const deleteMessageMutation = useMutation(
     trpc.messages.delete.mutationOptions({
       onSuccess: async () => {
@@ -36,6 +45,11 @@ export default function Message({
     }),
   );
 
+  useEffect(() => {
+    if (!readOnlyEditor) return;
+    readOnlyEditor.commands.setContent(JSON.parse(data.content));
+  }, [data.content, readOnlyEditor]);
+
   if (variant === "first") {
     return (
       <div>
@@ -43,8 +57,13 @@ export default function Message({
           <div
             className={`${deleteMessageMutation.isPending || data.type === "pending" ? "opacity-50" : ""}`}
           >
-            <div dangerouslySetInnerHTML={{ __html: data.content }} />
+            {!readOnlyEditor.isEmpty && (
+              <EditorContent editor={readOnlyEditor} />
+            )}
             {isEdited && <span className="text-xs opacity-50">(edited)</span>}
+            {data.attachments.length > 0 && (
+              <Attachments data={data.attachments} />
+            )}
           </div>
         )}
         {mode === "edit" && (
@@ -86,8 +105,11 @@ export default function Message({
           key={data.id}
           className={`${deleteMessageMutation.isPending || data.type === "pending" ? "opacity-50" : ""}`}
         >
-          <div dangerouslySetInnerHTML={{ __html: data.content }} />
+          {!readOnlyEditor.isEmpty && <EditorContent editor={readOnlyEditor} />}
           {isEdited && <span className="text-xs opacity-50">(edited)</span>}
+          {data.attachments.length > 0 && (
+            <Attachments data={data.attachments} />
+          )}
         </div>
       )}
       {mode === "edit" && (

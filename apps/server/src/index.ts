@@ -39,7 +39,7 @@ server.register(fastifyJwt, {
 server.register(ws);
 
 server.register(multipart, {
-  attachFieldsToBody: "keyValues",
+  attachFieldsToBody: true,
   limits: {
     fileSize: 10 * 1024 * 1024, // 10 MB
   },
@@ -73,10 +73,6 @@ server.register(swagger, {
 
 server.register(swaggerUI, {
   routePrefix: "/docs",
-});
-server.get("/docs-json", (req, reply) => {
-  const docs = req.server.swagger();
-  return reply.send(docs);
 });
 
 server.register(wsPlugin);

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "api-types:export": "openapi-typescript http://localhost:8080/docs-json -o src/api.ts",
+    "api-types:export": "openapi-typescript http://localhost:8080/docs/json -o src/api.ts",
     "dev": "tsc --watch",
     "build": "tsc",
     "check-types": "tsc --noEmit",

@@ -87,7 +87,7 @@ function RouteComponent() {
     setPendingMessages((prev) => prev.filter((msg) => msg.tempId !== tempId));
   };
 
-  const sendMessageMutation = api.useMutation("post", "/messages");
+  const sendMessageMutation = api.useMutation("post", "/messages/");
 
   const handleLoadMore = useCallback(() => {
     if (hasNextPage && !isFetchingNextPage) {
@@ -166,11 +166,11 @@ function RouteComponent() {
     form.append("tempId", tempId);
     form.append("contents", content);
     attachments.forEach((file) => {
-      form.append("files", file);
+      form.append("attachments", file);
     });
 
     sendMessageMutation.mutate({
-      body: form,
+      body: form as any,
     });
   };
 
@@ -208,8 +208,6 @@ function RouteComponent() {
 
     return messageGroupList;
   }, [data.pages, pendingMessages]);
-
-  console.log(messageGroupList);
 
   return (
     <article className="relative flex grow flex-col overflow-y-hidden">

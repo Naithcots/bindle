@@ -11,7 +11,7 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
   fastify.register(authContext);
 
   fastify.post(
-    "",
+    "/",
     {
       schema: {
         consumes: ["multipart/form-data"],
@@ -32,7 +32,7 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
       },
     },
     async (req, reply) => {
-      const { metaId, metaType, tempId, contents, files = [] } = req.body;
+      const { metaId, metaType, tempId, contents, attachments = [] } = req.body;
       const { user } = req;
 
       return prisma.$transaction(async (tx) => {
@@ -87,9 +87,13 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
           },
         });
 
-        const uploadMutations = files.map(async (file) => {
+        const uploadMutations = attachments.map(async (file) => {
           const buffer = await file.toBuffer();
-          const response = await uploadFile(buffer, file.type, file.filename);
+          const response = await uploadFile(
+            buffer,
+            file.mimetype,
+            file.filename,
+          );
           return { response, file, buffer };
         });
         let fileResults: Prisma.FileGetPayload<Prisma.FileDefaultArgs>[] = [];
@@ -100,7 +104,7 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
               tx.file.create({
                 data: {
                   url: response.url,
-                  mimeType: file.type,
+                  mimeType: file.mimetype,
                   size: buffer.byteLength,
                   uploaderId: user.id,
                   messageAttachments: {
@@ -117,7 +121,7 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
           return reply.status(500).send({ error: "Upload failed" });
         }
 
-        const attachments = fileResults.map((file) => ({
+        const files = fileResults.map((file) => ({
           id: file.id,
           url: file.url,
           mimeType: file.mimeType,
@@ -132,7 +136,7 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
                 ...message,
                 createdAt: message.createdAt.toISOString(),
                 updatedAt: message.updatedAt.toISOString(),
-                attachments,
+                attachments: files,
                 sender: {
                   nickname: profile.nickname,
                   avatarUrl: profile?.avatar?.url || null,
@@ -152,7 +156,7 @@ export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
           },
           createdAt: message.createdAt.toISOString(),
           updatedAt: message.updatedAt.toISOString(),
-          attachments,
+          attachments: files,
         });
       });
     },

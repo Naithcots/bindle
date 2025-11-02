@@ -63,7 +63,7 @@ export default function Editor({ onSend }: MessageInputProps) {
 
   const handleSend = () => {
     onSend(
-      editor.getText(),
+      JSON.stringify(editor.getJSON()),
       attachments.map((att) => att.file),
     );
     editor.commands.clearContent();

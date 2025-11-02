@@ -1,8 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
 import { CheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
-import { useRef } from "react";
-import type ReactQuill from "react-quill-new";
 import { trpc } from "@/lib/singletons";
 
 interface MessageEditorProps {
@@ -20,7 +20,6 @@ export default function MessageEditor({
   onCancel,
   afterUpdate,
 }: MessageEditorProps) {
-  const quillRef = useRef<ReactQuill | null>(null);
   const router = useRouter();
   const { error, isPending, mutate } = useMutation(
     trpc.messages.update.mutationOptions({
@@ -31,42 +30,36 @@ export default function MessageEditor({
     }),
   );
 
+  const editor = useEditor({
+    extensions: [StarterKit],
+    editable: !isPending,
+    content: JSON.parse(defaultValue),
+  });
+
+  const { isEmpty, isDefaultValue } = useEditorState({
+    editor,
+    selector: ({ editor }) => {
+      return {
+        currentContent: editor.getJSON(),
+        isEmpty: editor.isEmpty,
+        isDefaultValue: JSON.stringify(editor.getJSON()) === defaultValue,
+      };
+    },
+  });
+
   const handleSubmit = () => {
-    if (!quillRef.current) return;
-    const content = quillRef.current.getEditorContents().toString();
+    if (!editor) return;
+    const content = JSON.stringify(editor.getJSON());
     mutate({ content, id: meta.messageId });
   };
 
   return (
     <div className="space-y-2 pb-2">
-      {/* <EditorInput ref={quillRef} defaultValue={defaultValue} /> */}
-      {/* <textarea
-        disabled={isPending}
-        autoFocus
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
-        onKeyUp={(e) => {
-          if (e.key === "Enter" && !e.shiftKey) {
-            e.preventDefault();
-            mutate({
-              content: value,
-              id: meta.messageId,
-            });
-          } else if (e.key === "Escape") {
-            e.preventDefault();
-            onCancel();
-          }
-        }}
-        className="d-textarea block w-full resize-y"
-      /> */}
+      <EditorContent editor={editor} />
       <span className="space-x-1">
         <button
           type="button"
-          // disabled={
-          //   isPending ||
-          //   value.trim().length === 0 ||
-          //   value.trim() === defaultValue.trim()
-          // }
+          disabled={isPending || isEmpty || isDefaultValue}
           onClick={handleSubmit}
           className="d-btn d-btn-square d-btn-success d-btn-xs"
         >

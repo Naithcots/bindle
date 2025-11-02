@@ -70,7 +70,7 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
-  "/messages": {
+  "/messages/": {
     parameters: {
       query?: never;
       header?: never;
@@ -89,12 +89,12 @@ export interface paths {
       requestBody: {
         content: {
           "multipart/form-data": {
+            attachments?: unknown[];
             metaId: string;
             /** @enum {string} */
             metaType: "channel" | "conversation";
             tempId: string;
             contents: string;
-            files: unknown[];
           };
         };
       };
