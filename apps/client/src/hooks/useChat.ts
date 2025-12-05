@@ -3,7 +3,7 @@ import { useWebsocket } from "../providers/websocket/websocket-context";
 import type {
   ClientToServerMessage,
   ServerToClientMessage,
-} from "@repo/types/ws";
+} from "@repo/types/websockets";
 
 interface ChatHookProps {
   options: { id: string; type: "channel" | "conversation" };

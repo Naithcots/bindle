@@ -1,4 +1,4 @@
-import type { RoomMessage } from "@repo/types/ws";
+import type { RoomMessage } from "@repo/types/websockets";
 import type { WebSocket } from "ws";
 
 const rooms = new Map<string, Set<WebSocket>>();

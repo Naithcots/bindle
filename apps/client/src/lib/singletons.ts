@@ -9,7 +9,7 @@ import {
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import createFetchClient from "openapi-fetch";
 import createClient from "openapi-react-query";
-import type { paths } from "@repo/types/api";
+import type { paths } from "@repo/types/openapi";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/src/trpc/routers";
 

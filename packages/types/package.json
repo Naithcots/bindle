@@ -3,21 +3,18 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "api-types:export": "openapi-typescript http://localhost:8080/docs/json -o src/api.ts",
-    "dev": "tsc --watch",
+    "openapi:export": "openapi-typescript http://localhost:8080/docs/json -o src/openapi.ts",
     "build": "tsc",
-    "check-types": "tsc --noEmit",
-    "format": "prettier --write .",
-    "lint": "eslint ."
+    "check-types": "tsc --noEmit"
   },
   "exports": {
-    "./ws": {
-      "default": "./dist/ws.js",
-      "types": "./src/ws.ts"
+    "./websockets": {
+      "default": "./dist/websockets.js",
+      "types": "./dist/websockets.d.ts"
     },
-    "./api": {
-      "default": "./dist/api.js",
-      "types": "./src/api.ts"
+    "./openapi": {
+      "default": "./dist/openapi.js",
+      "types": "./dist/openapi.d.ts"
     }
   },
   "devDependencies": {

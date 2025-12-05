@@ -1,7 +1,7 @@
 import fp from "fastify-plugin";
 import { z } from "zod";
 import { subscribe, unsubscribe, unsubscribeAll } from "../lib/roomManager.ts";
-import type { ClientToServerMessage } from "@repo/types/ws";
+import type { ClientToServerMessage } from "@repo/types/websockets";
 import type { FastifyPluginAsync } from "fastify";
 import type { WebSocket } from "ws";
 
