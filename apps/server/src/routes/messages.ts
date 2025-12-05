@@ -1,11 +1,11 @@
 import { type Prisma, prisma } from "@repo/db";
-import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 import z from "zod";
 import authContext from "../context/auth-context.ts";
 import { broadcast } from "../lib/roomManager.ts";
 import { uploadFile } from "../lib/storage.ts";
 import { createMessageInput } from "../trpc/routers/messages/input/create-input.ts";
 import { messageOutput } from "../trpc/shared/output/message-output.ts";
+import type { FastifyPluginAsyncZod } from "fastify-type-provider-zod";
 
 export const messagesRouter: FastifyPluginAsyncZod = async (fastify) => {
   fastify.register(authContext);

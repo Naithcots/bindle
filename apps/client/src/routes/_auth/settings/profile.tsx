@@ -1,9 +1,9 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import type { FormEventHandler } from "react";
 import { trpc } from "@/lib/singletons";
 import uploadProfileAvatar from "../../../api/queries/uploadProfileAvatar";
 import Avatar from "../../../components/avatar";
+import type { FormEventHandler } from "react";
 
 export const Route = createFileRoute("/_auth/settings/profile")({
   loader: ({ context: { queryClient, trpc } }) => {

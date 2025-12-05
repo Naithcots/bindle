@@ -1,4 +1,3 @@
-import type { paths } from "@repo/types/api";
 import { QueryClient } from "@tanstack/react-query";
 import {
   createTRPCClient,
@@ -7,10 +6,11 @@ import {
   isNonJsonSerializable,
   splitLink,
 } from "@trpc/client";
-import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { createTRPCOptionsProxy } from "@trpc/tanstack-react-query";
 import createFetchClient from "openapi-fetch";
 import createClient from "openapi-react-query";
+import type { paths } from "@repo/types/api";
+import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import type { AppRouter } from "../../../server/src/trpc/routers";
 
 export const queryClient = new QueryClient();

@@ -1,11 +1,11 @@
 import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import type { inferInput, inferOutput } from "@trpc/tanstack-react-query";
 import { AlertTriangleIcon, InfoIcon } from "lucide-react";
 import { useState } from "react";
 import { trpc } from "@/lib/singletons";
 import Avatar from "../../../components/avatar";
 import Modal from "../../../components/modal";
+import type { inferInput, inferOutput } from "@trpc/tanstack-react-query";
 
 const MODAL_KEY = "server-join-modal";
 

@@ -1,5 +1,5 @@
-import type { FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
+import type { FastifyPluginAsync } from "fastify";
 
 const authContext: FastifyPluginAsync = async (fastify) => {
   fastify.addHook("preHandler", async (request, reply) => {

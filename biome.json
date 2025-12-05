@@ -1,5 +1,5 @@
 {
-  "$schema": "https://biomejs.dev/schemas/2.3.0/schema.json",
+  "$schema": "https://biomejs.dev/schemas/2.3.8/schema.json",
   "root": true,
   "vcs": {
     "enabled": true,
@@ -15,13 +15,7 @@
     "formatWithErrors": true
   },
   "linter": {
-    "enabled": true,
-    "rules": {
-      "recommended": true,
-      "security": {
-        "noDangerouslySetInnerHtml": "warn"
-      }
-    }
+    "enabled": true
   },
   "javascript": {
     "formatter": {
@@ -37,7 +31,13 @@
     "enabled": true,
     "actions": {
       "source": {
-        "organizeImports": "on"
+        "organizeImports": {
+          "level": "on",
+          "options": {
+            "identifierOrder": "natural",
+            "groups": [{ "type": false }]
+          }
+        }
       }
     }
   }

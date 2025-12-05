@@ -1,9 +1,9 @@
-import type { ClientToServerMessage } from "@repo/types/ws";
-import type { FastifyPluginAsync } from "fastify";
 import fp from "fastify-plugin";
-import type { WebSocket } from "ws";
 import { z } from "zod";
 import { subscribe, unsubscribe, unsubscribeAll } from "../lib/roomManager.ts";
+import type { ClientToServerMessage } from "@repo/types/ws";
+import type { FastifyPluginAsync } from "fastify";
+import type { WebSocket } from "ws";
 
 const schema: z.ZodType<ClientToServerMessage> = z.object({
   type: z.enum(["room:join", "room:leave"]),

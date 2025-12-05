@@ -9,9 +9,9 @@ import { isoDateDiff } from "@/lib/isoDateDiff";
 import { trpc } from "@/lib/singletons";
 import useChat from "../../../hooks/useChat";
 import { useAuth } from "../../../providers/auth/auth-context";
-import type { Message, MessageGroup, PendingMessage } from "../../../types";
 import Editor from "../servers/$serverId/channels/-components/Editor";
 import MessageList from "../servers/$serverId/channels/-components/MessageList";
+import type { Message, MessageGroup, PendingMessage } from "../../../types";
 
 const MESSAGE_LIMIT = 50;
 

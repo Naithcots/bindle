@@ -8,13 +8,13 @@ import { isoDateDiff } from "@/lib/isoDateDiff";
 import { api, trpc } from "@/lib/singletons";
 import useChat from "../../../../../hooks/useChat";
 import { useAuth } from "../../../../../providers/auth/auth-context";
+import Editor from "./-components/Editor";
+import MessageList from "./-components/MessageList";
 import type {
   Message,
   MessageGroup,
   PendingMessage,
 } from "../../../../../types";
-import Editor from "./-components/Editor";
-import MessageList from "./-components/MessageList";
 
 export const MESSAGE_LIMIT = 30;
 

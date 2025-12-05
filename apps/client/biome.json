@@ -11,15 +11,5 @@
             "!**/src/routeTree.gen.ts",
             "!**/src/globals.css"
         ]
-    },
-    "linter": {
-        "rules": {
-            "security": {
-                "noDangerouslySetInnerHtml": "off"
-            },
-            "nursery": {
-                "useSortedClasses": "error"
-            }
-        }
     }
 }

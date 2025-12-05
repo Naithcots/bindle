@@ -1,8 +1,8 @@
 {
   "$schema": "https://turbo.build/schema.json",
   "tasks": {
-    "//#format-and-lint": {},
-    "//#format-and-lint:fix": {
+    "//#biome": {},
+    "//#biome:fix": {
       "cache": false
     },
     "build": {

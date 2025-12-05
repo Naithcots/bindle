@@ -3,10 +3,11 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "prisma generate && tsc",
+    "build": "tsc",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev --skip-generate",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "db:studio": "prisma studio"
   },
   "exports": {
     ".": {
@@ -18,10 +19,15 @@
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
     "@types/node": "^24.6.2",
-    "prisma": "^6.16.3",
+    "@types/pg": "^8.15.6",
+    "prisma": "catalog:prisma",
+    "tsx": "^4.20.6",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@prisma/client": "^6.16.3"
+    "@prisma/adapter-pg": "catalog:prisma",
+    "@prisma/client": "catalog:prisma",
+    "dotenv": "^17.2.3",
+    "pg": "^8.16.3"
   }
 }

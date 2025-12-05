@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import Avatar from "../../../../../../../components/avatar";
-import type { MessageGroup as MessageGroupType } from "../../../../../../../types";
 import { getFormattedDate, intervals } from "./lib";
 import Message from "./Message";
+import type { MessageGroup as MessageGroupType } from "../../../../../../../types";
 
 interface MessageGroupProps {
   sender: {

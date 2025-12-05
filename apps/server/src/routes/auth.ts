@@ -1,8 +1,8 @@
-import type { MultipartFile } from "@fastify/multipart";
 import { prisma } from "@repo/db";
-import type { FastifyPluginAsync } from "fastify";
 import authContext from "../context/auth-context.ts";
 import { uploadFile } from "../lib/storage.ts";
+import type { MultipartFile } from "@fastify/multipart";
+import type { FastifyPluginAsync } from "fastify";
 
 export const authRouter: FastifyPluginAsync = async (fastify) => {
   await fastify.register(authContext);

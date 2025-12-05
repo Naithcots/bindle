@@ -1,9 +1,9 @@
+import { useEffect, useEffectEvent, useMemo } from "react";
+import { useWebsocket } from "../providers/websocket/websocket-context";
 import type {
   ClientToServerMessage,
   ServerToClientMessage,
 } from "@repo/types/ws";
-import { useEffect, useEffectEvent, useMemo } from "react";
-import { useWebsocket } from "../providers/websocket/websocket-context";
 
 interface ChatHookProps {
   options: { id: string; type: "channel" | "conversation" };

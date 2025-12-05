@@ -1,5 +1,5 @@
-import type { MultipartFile, MultipartValue } from "@fastify/multipart";
 import z from "zod";
+import type { MultipartFile, MultipartValue } from "@fastify/multipart";
 
 export const createMessageInput = z.object({
   attachments: z

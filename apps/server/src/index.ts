@@ -10,7 +10,6 @@ import {
   fastifyTRPCPlugin,
 } from "@trpc/server/adapters/fastify";
 import fastify from "fastify";
-import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import {
   jsonSchemaTransform,
   serializerCompiler,
@@ -22,6 +21,7 @@ import { authRouter } from "./routes/auth.ts";
 import { messagesRouter } from "./routes/messages.ts";
 import { createContext } from "./trpc/context.ts";
 import { type AppRouter, appRouter } from "./trpc/routers/index.ts";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
 
 const server = fastify({ logger: true });
 const config = getConfig();

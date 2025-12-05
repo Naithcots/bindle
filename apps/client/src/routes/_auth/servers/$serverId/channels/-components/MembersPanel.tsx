@@ -1,8 +1,8 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import type { inferOutput } from "@trpc/tanstack-react-query";
 import { trpc } from "@/lib/singletons";
 import Avatar from "../../../../../../components/avatar";
+import type { inferOutput } from "@trpc/tanstack-react-query";
 
 interface MembersPanelProps {
   showMembers: boolean;

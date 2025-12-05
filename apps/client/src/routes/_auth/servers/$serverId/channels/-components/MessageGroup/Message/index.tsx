@@ -4,11 +4,11 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useEffect, useState } from "react";
 import { trpc } from "@/lib/singletons";
-import type { MessageGroup } from "../../../../../../../../types";
 import { shortTime } from "../lib";
 import MessageGroupPopup from "../Popup";
 import Attachments from "./Attachments";
 import MessageEditor from "./Editor";
+import type { MessageGroup } from "../../../../../../../../types";
 
 interface MessageProps {
   variant: "first" | "rest";

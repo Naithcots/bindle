@@ -8,8 +8,8 @@ import {
   useState,
 } from "react";
 import { useAuth } from "../../../../../../providers/auth/auth-context";
-import type { MessageGroup as TMessageGroup } from "../../../../../../types";
 import MessageGroup from "./MessageGroup";
+import type { MessageGroup as TMessageGroup } from "../../../../../../types";
 
 interface MessageListProps {
   messageGroups: TMessageGroup[];

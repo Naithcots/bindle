@@ -1,2 +1,2 @@
-export * from "../generated/prisma/index.js";
-export { prisma } from "./client.js";
+export { prisma } from "./client.ts";
+export * from "./prisma-generated/client.ts";

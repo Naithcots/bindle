@@ -1,10 +1,10 @@
 import { useForm } from "@tanstack/react-form";
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import type { z } from "zod";
 import { trpc } from "@/lib/singletons";
 import { signUpInput } from "../../../../../server/src/trpc/routers/auth/input/sign-up.input";
 import FieldInfo from "./field-info";
+import type { z } from "zod";
 
 const formSchema = signUpInput;
 type FormValues = z.infer<typeof formSchema>;

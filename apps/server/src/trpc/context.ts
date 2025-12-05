@@ -1,5 +1,5 @@
-import type { FastifyJWT } from "@fastify/jwt";
 import { prisma } from "@repo/db";
+import type { FastifyJWT } from "@fastify/jwt";
 import type { CreateFastifyContextOptions } from "@trpc/server/adapters/fastify";
 
 export const createContext = ({ req, res }: CreateFastifyContextOptions) => {
