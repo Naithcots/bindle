@@ -1,4 +1,4 @@
-import fetchAuth from "../fetchAuth";
+import fetchAuth from "../client";
 
 interface RequestBody {
   file: File;

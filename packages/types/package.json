@@ -10,11 +10,11 @@
   "exports": {
     "./websockets": {
       "default": "./dist/websockets.js",
-      "types": "./dist/websockets.d.ts"
+      "types": "./src/websockets.ts"
     },
     "./openapi": {
       "default": "./dist/openapi.js",
-      "types": "./dist/openapi.d.ts"
+      "types": "./src/openapi.ts"
     }
   },
   "devDependencies": {

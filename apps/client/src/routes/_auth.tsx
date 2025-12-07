@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { SocketProvider } from "@/providers/socket/socket-provider";
 import Aside from "../components/aside";
 import DrawerMobile from "../components/drawer";
 import Profile from "../components/profile";
@@ -6,28 +7,25 @@ import Sidenav from "../components/sidenav/sidenav";
 
 export const Route = createFileRoute("/_auth")({
   beforeLoad: ({ context }) => {
-    if (!context.auth.user) {
+    if (!context.auth.isAuthenticated) {
       throw redirect({ to: "/account" });
     }
   },
-  loader: async ({ context: { queryClient, trpc } }) => {
-    await Promise.all([
-      queryClient.ensureQueryData(trpc.auth.servers.queryOptions()),
-      queryClient.ensureQueryData(trpc.auth.conversations.queryOptions()),
-      queryClient.ensureQueryData(
-        trpc.servers.list.queryOptions({ joined: true }),
-      ),
-    ]);
+  loader: async ({ context: { queryClient } }) => {
+    // await Promise.all([
+    //   queryClient.ensureQueryData(trpc.auth.servers.queryOptions()),
+    //   queryClient.ensureQueryData(trpc.auth.conversations.queryOptions()),
+    //   queryClient.ensureQueryData(
+    //     trpc.servers.list.queryOptions({ joined: true }),
+    //   ),
+    // ]);
   },
   component: RouteComponent,
-  onError: () => {
-    throw redirect({ to: "/account" });
-  },
 });
 
 function RouteComponent() {
   return (
-    <>
+    <SocketProvider>
       <DrawerMobile />
       <div className="hidden h-full md:flex">
         <article className="flex min-w-xs flex-1 flex-col bg-base-200 text-base-content">
@@ -41,6 +39,6 @@ function RouteComponent() {
           <Outlet />
         </main>
       </div>
-    </>
+    </SocketProvider>
   );
 }

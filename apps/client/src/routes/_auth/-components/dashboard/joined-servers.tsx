@@ -1,17 +1,16 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import Avatar from "@/components/avatar";
-import { trpc } from "@/lib/singletons";
 
 export default function JoinedServers() {
-  const { data } = useSuspenseQuery(
-    trpc.servers.list.queryOptions({ joined: true }),
-  );
+  // const { data } = useSuspenseQuery(
+  //   trpc.servers.list.queryOptions({ joined: true }),
+  // );
   const navigate = useNavigate();
 
   return (
     <section className="my-4">
-      {data.length === 0 ? (
+      {/* {data.length === 0 ? (
         <p>You have not joined any servers yet.</p>
       ) : (
         <ul className="flex gap-x-2 overflow-x-auto">
@@ -35,7 +34,7 @@ export default function JoinedServers() {
             </li>
           ))}
         </ul>
-      )}
+      )} */}
     </section>
   );
 }

@@ -1,31 +1,51 @@
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query";
+import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { trpc } from "@/lib/singletons";
-import uploadProfileAvatar from "../../../api/queries/uploadProfileAvatar";
+import { useState } from "react";
+import { $api, fetchClient } from "@/api/client";
 import Avatar from "../../../components/avatar";
-import type { FormEventHandler } from "react";
 
 export const Route = createFileRoute("/_auth/settings/profile")({
-  loader: ({ context: { queryClient, trpc } }) => {
-    queryClient.ensureQueryData(trpc.auth.current.queryOptions());
+  loader: ({ context: { queryClient } }) => {
+    queryClient.ensureQueryData($api.queryOptions("get", "/auth/current"));
   },
   component: RouteComponent,
 });
 
 function RouteComponent() {
-  const currentUserQuery = useSuspenseQuery(trpc.auth.current.queryOptions());
-  const uploadAvatarMutation = useMutation({
-    mutationKey: ["upload-avatar"],
-    mutationFn: uploadProfileAvatar,
-    onSuccess: () => {
-      currentUserQuery.refetch();
-    },
-  });
+  const { data, refetch } = useSuspenseQuery(
+    $api.queryOptions("get", "/auth/current"),
+  );
 
-  const handleSubmit: FormEventHandler<HTMLFormElement> = (ev) => {
-    ev.preventDefault();
-    const formData = new FormData(ev.currentTarget);
-    uploadAvatarMutation.mutate(formData);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+
+  const handleSubmit = async (formData: FormData) => {
+    const file = formData.get("file") as File;
+
+    const { data } = await fetchClient.GET("/uploads/", {
+      params: { query: { contentType: file.type } },
+    });
+
+    if (!data) {
+      console.error("Failed to upload file.");
+      return;
+    }
+
+    const response = await fetch(data.url, {
+      method: "PUT",
+      body: file,
+      headers: {
+        "Content-Type": file.type,
+      },
+    });
+
+    if (!response.ok) {
+      console.error("Failed to upload file. (2)");
+      return;
+    }
+
+    const uploadData = await response.json();
+
+    console.log(uploadData);
   };
 
   return (
@@ -33,22 +53,13 @@ function RouteComponent() {
       <article className="space-y-2">
         <h3 className="font-semibold text-xl">Avatar Upload</h3>
         <Avatar
-          src={currentUserQuery.data?.avatarUrl ?? null}
-          text={currentUserQuery.data?.nickname ?? "User"}
+          src={data.avatarUrl ?? imageUrl ?? null}
+          text={data.nickname ?? "User"}
           size="xl"
         />
-        <form
-          encType="multipart/form-data"
-          method="post"
-          onSubmit={handleSubmit}
-        >
-          <input
-            type="file"
-            disabled
-            name="avatar"
-            className="d-file-input block"
-          />
-          <button type="submit" disabled className="d-btn d-btn-primary mt-2">
+        <form action={handleSubmit}>
+          <input type="file" name="file" className="d-file-input block" />
+          <button type="submit" className="d-btn d-btn-primary mt-2">
             Upload Avatar
           </button>
         </form>

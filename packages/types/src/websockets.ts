@@ -14,8 +14,6 @@ interface LeaveRoom {
   };
 }
 
-export type ClientToServerMessage = JoinRoom | LeaveRoom;
-
 type MessageData = {
   id: string;
   content: string;
@@ -46,4 +44,8 @@ export interface RoomMessage {
   payload: RoomMessagePayload;
 }
 
-export type ServerToClientMessage = RoomMessage;
+export type ServerToClientEvents = RoomMessage;
+export type ClientToServerEvents = JoinRoom | LeaveRoom;
+export interface InterServerEvents {
+  ping: () => void;
+}

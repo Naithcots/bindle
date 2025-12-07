@@ -1,7 +1,6 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { CogIcon, HouseIcon, SearchIcon, UsersIcon } from "lucide-react";
-import { trpc } from "@/lib/singletons";
 import { useAuth } from "../providers/auth/auth-context";
 import { toggleAppDrawer } from "./drawer/lib";
 
@@ -48,11 +47,11 @@ function RootHeader() {
 
 function ServerHeader({ serverId }: { serverId: string }) {
   const navigate = useNavigate();
-  const { data } = useSuspenseQuery(trpc.servers.get.queryOptions(serverId));
+  // const { data } = useSuspenseQuery(trpc.servers.get.queryOptions(serverId));
 
   return (
     <div className="flex items-center justify-between">
-      <h2 className="font-semibold text-xl">{data.name}</h2>
+      {/* <h2 className="font-semibold text-xl">{data.name}</h2> */}
       <button
         type="button"
         onClick={() => {
@@ -69,9 +68,9 @@ function ServerHeader({ serverId }: { serverId: string }) {
 
 function RootContent() {
   const { user } = useAuth();
-  const { data } = useSuspenseQuery(trpc.auth.conversations.queryOptions());
+  // const { data } = useSuspenseQuery(trpc.auth.conversations.queryOptions());
 
-  const isEmpty = data.direct.length === 0 && data.group.length === 0;
+  // const isEmpty = data.direct.length === 0 && data.group.length === 0;
 
   return (
     <>
@@ -79,7 +78,7 @@ function RootContent() {
         conversations
       </h2>
       <div className="space-y-2 overflow-y-auto">
-        {isEmpty && <p className="text-center text-xs">Inbox is empty!</p>}
+        {/* {isEmpty && <p className="text-center text-xs">Inbox is empty!</p>}
         {data.direct.map(({ id, name, participants }) => {
           const otherParticipant = participants.find((p) => p.id !== user?.id);
           return (
@@ -104,16 +103,16 @@ function RootContent() {
           >
             {name ?? "New Group"}
           </Link>
-        ))}
+        ))} */}
       </div>
     </>
   );
 }
 
 function ServerContent({ serverId }: { serverId: string }) {
-  const { data } = useSuspenseQuery(
-    trpc.servers.channelList.queryOptions({ serverId }),
-  );
+  // const { data } = useSuspenseQuery(
+  //   trpc.servers.channelList.queryOptions({ serverId }),
+  // );
 
   return (
     <>
@@ -129,7 +128,7 @@ function ServerContent({ serverId }: { serverId: string }) {
         </Link>
       </div>
       <div className="space-y-2 overflow-y-auto">
-        {data.map(({ id, name }) => (
+        {/* {data.map(({ id, name }) => (
           <Link
             to="/servers/$serverId/channels/$channelId"
             onClick={toggleAppDrawer}
@@ -140,7 +139,7 @@ function ServerContent({ serverId }: { serverId: string }) {
           >
             # {name}
           </Link>
-        ))}
+        ))} */}
       </div>
     </>
   );

@@ -21,11 +21,11 @@
       "dependsOn": ["^check-types"]
     },
     "dev": {
-      "persistent": true,
+      "dependsOn": ["^db:generate"],
       "cache": false,
-      "dependsOn": ["^db:generate"]
+      "persistent": false
     },
-    "api-types:export": {
+    "openapi:export": {
       "cache": false,
       "persistent": false
     },

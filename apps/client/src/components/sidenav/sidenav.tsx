@@ -1,14 +1,13 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
-import { trpc } from "@/lib/singletons";
 import ReactLogo from "../../assets/react.svg";
 import { toggleAppDrawer } from "../drawer/lib";
 import styles from "./sidenav.module.css";
 import Tooltip from "./tooltip";
 
 const Sidenav = () => {
-  const { data } = useSuspenseQuery(trpc.auth.servers.queryOptions());
+  // const { data } = useSuspenseQuery(trpc.auth.servers.queryOptions());
 
   return (
     <nav className="flex rounded-br-box bg-base-300">
@@ -18,9 +17,9 @@ const Sidenav = () => {
         <div
           className={`${styles["scroll-container"]} flex h-full flex-col gap-y-3 overflow-y-auto`}
         >
-          {data.map(({ id, name }) => (
+          {/* {data.map(({ id, name }) => (
             <ServerLink serverId={id} serverName={name} key={id} />
-          ))}
+          ))} */}
           <Link
             to="/actions/servers"
             onClick={toggleAppDrawer}

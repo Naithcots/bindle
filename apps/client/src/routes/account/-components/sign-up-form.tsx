@@ -1,7 +1,6 @@
 import { useForm } from "@tanstack/react-form";
-import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { trpc } from "@/lib/singletons";
+import { $api } from "@/api/client";
 import { signUpInput } from "../../../../../server/src/trpc/routers/auth/input/sign-up.input";
 import FieldInfo from "./field-info";
 import type { z } from "zod";
@@ -18,7 +17,7 @@ const defaultValues: FormValues = {
 
 export default function SignUpForm() {
   const navigate = useNavigate();
-  const signUpMutation = useMutation(trpc.auth.signUp.mutationOptions());
+  const signUpMutation = $api.useMutation("post", "/auth/signup");
 
   const form = useForm({
     defaultValues: defaultValues,
@@ -26,12 +25,15 @@ export default function SignUpForm() {
       onSubmit: formSchema,
     },
     onSubmit: async ({ formApi, value }) => {
-      signUpMutation.mutate(value, {
-        onSuccess: () => {
-          formApi.reset();
-          navigate({ to: "/" });
+      signUpMutation.mutate(
+        { body: value },
+        {
+          onSuccess: () => {
+            formApi.reset();
+            navigate({ to: "/" });
+          },
         },
-      });
+      );
     },
   });
 

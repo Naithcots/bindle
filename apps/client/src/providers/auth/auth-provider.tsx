@@ -1,41 +1,49 @@
 import { type ReactNode, useEffect, useState } from "react";
-import { trpcClient } from "@/lib/singletons";
-import { AuthContext } from "./auth-context";
+import { fetchClient } from "@/api/client";
+import DefaultPending from "@/components/default/pending";
+import { AuthContext, clearAuthToken, setAuthToken } from "./auth-context";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthContext["user"] | null>(null);
-  const [isReady, setIsReady] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
 
   const signIn: AuthContext["signIn"] = (user, token) => {
-    localStorage.setItem("token", token);
+    setAuthToken(token);
     setUser(user);
+    setIsAuthenticated(true);
   };
 
   const signOut: AuthContext["signOut"] = async () => {
-    localStorage.removeItem("token");
+    clearAuthToken();
     setUser(null);
+    setIsAuthenticated(false);
   };
 
   useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (token) {
-      trpcClient.auth.current
-        .query()
-        .then((data) => setUser(data))
-        .catch(() => setUser(null))
-        .finally(() => setIsReady(true));
-    } else {
-      setUser(null);
-      setIsReady(true);
-    }
+    // Fetch client with auth middleware
+    fetchClient
+      .GET("/auth/current")
+      .then(({ response, data }) => {
+        if (response.ok && data) {
+          setUser(data);
+          setIsAuthenticated(true);
+        }
+      })
+      .catch(() => {
+        clearAuthToken();
+      })
+      .finally(() => {
+        setIsLoading(false);
+      });
   }, []);
 
-  if (!isReady) {
-    return null;
+  if (isLoading) {
+    return <DefaultPending />;
   }
 
   return (
-    <AuthContext.Provider value={{ user, signIn, signOut }}>
+    <AuthContext.Provider value={{ user, isAuthenticated, signIn, signOut }}>
       {children}
     </AuthContext.Provider>
   );

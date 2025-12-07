@@ -10,8 +10,6 @@ datasource db {
 model File {
   id                 String    @id @default(nanoid())
   url                String    @unique
-  mimeType           String
-  size               Int
   uploader           User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
   uploaderId         String
   createdAt          DateTime  @default(now())

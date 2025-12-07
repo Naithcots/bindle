@@ -3,39 +3,45 @@ import fastifyJwt from "@fastify/jwt";
 import multipart from "@fastify/multipart";
 import swagger from "@fastify/swagger";
 import swaggerUI from "@fastify/swagger-ui";
-import ws from "@fastify/websocket";
-import { prisma } from "@repo/db";
-import {
-  type FastifyTRPCPluginOptions,
-  fastifyTRPCPlugin,
-} from "@trpc/server/adapters/fastify";
 import fastify from "fastify";
 import {
   jsonSchemaTransform,
+  jsonSchemaTransformObject,
   serializerCompiler,
   validatorCompiler,
 } from "fastify-type-provider-zod";
-import { getConfig } from "./lib/configuration.ts";
-import wsPlugin from "./plugins/ws.ts";
-import { authRouter } from "./routes/auth.ts";
-import { messagesRouter } from "./routes/messages.ts";
-import { createContext } from "./trpc/context.ts";
-import { type AppRouter, appRouter } from "./trpc/routers/index.ts";
+import errorHandler from "./lib/errorHandler.ts";
+import authPlugin from "./plugins/auth.ts";
+import configurationPlugin from "./plugins/configuration.ts";
+import prismaPlugin from "./plugins/prisma.ts";
+import socketIOPlugin from "./plugins/socket-io.ts";
+import { authRouter } from "./routes/auth/index.ts";
+import { serversRouter } from "./routes/servers/index.ts";
+import { uploadsRouter } from "./routes/uploads.ts";
+import socketAuthMiddleware from "./socket/authMiddleware.ts";
+import messageHandler from "./socket/messageHandler.ts";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 
 const server = fastify({ logger: true });
-const config = getConfig();
+
+await server.register(configurationPlugin);
+await server.register(prismaPlugin);
 
 server.register(cors, {
-  origin: true,
+  origin: server.config.CORS_ORIGIN,
   allowedHeaders: ["Authorization", "Content-Type"],
-  methods: ["GET", "PUT", "POST", "DELETE", "OPTIONS"],
-});
-server.register(fastifyJwt, {
-  secret: config.JWT_SECRET,
+  methods: ["GET", "PUT", "PATCH", "POST", "DELETE", "OPTIONS"],
 });
 
-server.register(ws);
+server.register(fastifyJwt, {
+  secret: server.config.JWT_SECRET,
+});
+
+server.register(socketIOPlugin, {
+  cors: {
+    origin: server.config.CORS_ORIGIN,
+  },
+});
 
 server.register(multipart, {
   attachFieldsToBody: true,
@@ -44,20 +50,10 @@ server.register(multipart, {
   },
 });
 
-server.register(fastifyTRPCPlugin, {
-  prefix: "/trpc",
-  trpcOptions: {
-    router: appRouter,
-    createContext,
-    onError({ path, error }) {
-      console.error(`Error in tRPC handler on path '${path}':`, error);
-    },
-  },
-} satisfies FastifyTRPCPluginOptions<AppRouter>);
-
 server.withTypeProvider<ZodTypeProvider>();
 server.setValidatorCompiler(validatorCompiler);
 server.setSerializerCompiler(serializerCompiler);
+server.setErrorHandler(errorHandler);
 
 server.register(swagger, {
   openapi: {
@@ -68,25 +64,42 @@ server.register(swagger, {
     },
   },
   transform: jsonSchemaTransform,
+  transformObject: jsonSchemaTransformObject,
 });
 
-if (config.NODE_ENV === "development") {
+if (server.config.NODE_ENV === "development") {
   server.register(swaggerUI, {
     routePrefix: "/docs",
   });
 }
 
-server.register(wsPlugin);
+server.register(authPlugin, { globalWhitelist: ["/docs"] });
+
 server.register(authRouter, { prefix: "/auth" });
-// server.register(uploadsRouter, { prefix: "/uploads" });
-server.register(messagesRouter, { prefix: "/messages" });
+server.register(serversRouter, { prefix: "/servers" });
+server.register(uploadsRouter, { prefix: "/uploads" });
 
 (async () => {
   try {
-    await server.listen({ host: config.HOST, port: config.PORT });
+    await server.listen({ host: server.config.HOST, port: server.config.PORT });
+    await server.ready();
+
+    socketAuthMiddleware(server, {});
+
+    server.io.on("connection", (socket) => {
+      console.log(
+        `Socket connected: ${socket.id} ${JSON.stringify(socket.data.user)}`,
+      );
+
+      socket.on("disconnect", () => {
+        console.log(`Socket disconnected: ${socket.id}`);
+      });
+
+      messageHandler(server, socket);
+    });
   } catch (error) {
     server.log.error(error);
-    prisma.$disconnect();
+    server.close();
     process.exit(1);
   }
 })();

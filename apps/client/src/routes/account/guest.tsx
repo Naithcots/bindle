@@ -1,6 +1,5 @@
-import { useMutation } from "@tanstack/react-query";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { trpc } from "@/lib/singletons";
+import { $api } from "@/api/client";
 import Modal from "../../components/modal";
 import { useAuth } from "../../providers/auth/auth-context";
 
@@ -11,10 +10,8 @@ export const Route = createFileRoute("/account/guest")({
 function RouteComponent() {
   const auth = useAuth();
   const navigate = useNavigate();
-  const createGuestMutation = useMutation(
-    trpc.auth.signUpGuest.mutationOptions(),
-  );
-  const signInMutation = useMutation(trpc.auth.signIn.mutationOptions());
+  const createGuestMutation = $api.useMutation("post", "/auth/signup-guest");
+  // const signInMutation = useMutation(trpc.auth.signIn.mutationOptions());
 
   const isGuestUserCreated =
     createGuestMutation.status === "success" && createGuestMutation.data;
@@ -52,13 +49,13 @@ function RouteComponent() {
               <button
                 type="button"
                 disabled={createGuestMutation.status === "pending"}
-                onClick={() => createGuestMutation.mutate()}
+                onClick={() => createGuestMutation.mutate({})}
                 className="d-btn d-btn-primary"
               >
                 Show credentials
               </button>
             )}
-            {isGuestUserCreated && (
+            {/* {isGuestUserCreated && (
               <button
                 type="button"
                 disabled={signInMutation.status === "pending"}
@@ -80,7 +77,7 @@ function RouteComponent() {
               >
                 Sign In using credentials
               </button>
-            )}
+            )} */}
           </div>
         </div>
       </Modal>
