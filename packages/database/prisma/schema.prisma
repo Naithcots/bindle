@@ -9,108 +9,188 @@ datasource db {
 
 model File {
   id                 String    @id @default(nanoid())
-  url                String    @unique
-  uploader           User      @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
-  uploaderId         String
+  fileName           String
+  key                String    @unique
+  publicUrl          String    @unique
+  mimeType           String
+  size               Int
+  width              Int?
+  height             Int?
+  uploader           Account?  @relation(name: "AccountUploadedFiles", fields: [uploaderId], references: [id], onDelete: SetNull)
+  uploaderId         String?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
-  profileAvatars     Profile[]
   messageAttachments Message[]
+  postAttachments    Post[]
+  accountAvatar      Account?
 }
 
 model Post {
-  id        String   @id @default(nanoid())
+  id        String    @id @default(nanoid())
   title     String
   content   String
-  published Boolean  @default(false)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: NoAction)
-  authorId  String
-  channel   Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  published Boolean   @default(false)
+  author    Account?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId  String?
+  channel   Channel   @relation(fields: [channelId], references: [id], onDelete: Cascade)
   channelId String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  reactions   Reaction[]
+  attachments File[]
+  comments    Message[]
+
+  @@index([channelId, createdAt(sort: Desc)])
 }
 
 model Conversation {
-  id           String           @id @default(nanoid())
-  name         String?
-  type         ConversationType
-  messages     Message[]
-  participants User[]           @relation("ConversationParticipants")
-  owner        User?            @relation(fields: [ownerId], references: [id], onDelete: SetNull)
-  ownerId      String?
-  createdAt    DateTime         @default(now())
-  updatedAt    DateTime         @updatedAt
+  id        String               @id @default(nanoid())
+  name      String?
+  type      ConversationType
+  owner     Account              @relation("AccountConversationsOwnerships", fields: [ownerId], references: [id], onDelete: Restrict)
+  ownerId   String
+  createdAt DateTime             @default(now())
+  updatedAt DateTime             @updatedAt
+  members   ConversationMember[]
+  messages  Message[]
+}
+
+model ConversationMember {
+  id         String   @id @default(nanoid())
+  joinedAt   DateTime @default(now())
+  lastReadAt DateTime @default(now())
+
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+
+  @@unique([conversationId, accountId])
+  @@index([conversationId])
+  @@index([accountId])
 }
 
 model Message {
-  id        String   @id @default(nanoid())
+  id        String    @id @default(nanoid())
   content   String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  authorId  String
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  author    Account?  @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorId  String?
 
   attachments File[]
+  reactions   Reaction[]
 
   channel   Channel? @relation(fields: [channelId], references: [id], onDelete: Cascade)
   channelId String?
 
   conversation   Conversation? @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   conversationId String?
+
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId String?
+
+  @@index([channelId, createdAt(sort: Desc)])
+  @@index([conversationId, createdAt(sort: Desc)])
+  @@index([postId, createdAt(sort: Desc)])
 }
 
 model Channel {
-  id          String    @id @default(nanoid())
+  id          String          @id @default(nanoid())
   name        String
-  description String    @default("")
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  server      Server    @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  description String          @default("")
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  server      Server          @relation(fields: [serverId], references: [id], onDelete: Cascade)
   serverId    String
   messages    Message[]
   posts       Post[]
+  members     ChannelMember[]
+}
+
+model ChannelMember {
+  id         String   @id @default(nanoid())
+  lastReadAt DateTime @default(now())
+
+  channel   Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  channelId String
+
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+
+  @@unique([channelId, accountId])
+  @@index([channelId])
+  @@index([accountId])
 }
 
 model Server {
-  id          String    @id @default(nanoid())
+  id          String         @id @default(nanoid())
   name        String
-  description String    @default("")
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  owner       User      @relation(name: "ServerOwner", fields: [ownerId], references: [id], onDelete: Restrict)
+  description String         @default("")
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  owner       Account        @relation(name: "AccountServerOwnerships", fields: [ownerId], references: [id], onDelete: Restrict)
   ownerId     String
-  members     User[]
+  members     ServerMember[]
   channels    Channel[]
 }
 
-model Profile {
-  id       String  @id @default(nanoid())
-  nickname String
-  bio      String  @default("")
-  avatarId String?
-  avatar   File?   @relation(fields: [avatarId], references: [id], onDelete: SetNull)
-  user     User?
+model ServerMember {
+  id       String     @id @default(nanoid())
+  role     ServerRole @default(MEMBER)
+  joinedAt DateTime   @default(now())
+
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+
+  server   Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  serverId String
+
+  @@unique([serverId, accountId])
+  @@index([serverId])
+  @@index([accountId])
 }
 
-model User {
-  id                     String         @id @default(nanoid())
-  email                  String         @unique
-  verified               Boolean        @default(false)
-  password               String
-  profileId              String         @unique
-  createdAt              DateTime       @default(now())
-  updatedAt              DateTime       @updatedAt
-  profile                Profile        @relation(fields: [profileId], references: [id], onDelete: Cascade)
-  memberOf               Server[]
-  serversOwner           Server[]       @relation(name: "ServerOwner")
-  conversationsOwner     Conversation[]
-  posts                  Post[]
-  messages               Message[]
-  conversations          Conversation[] @relation("ConversationParticipants")
-  sentFriendRequests     Friend[]       @relation("FriendSender")
-  receivedFriendRequests Friend[]       @relation("FriendRecipient")
-  files                  File[]
+model Account {
+  id                       String               @id @default(nanoid())
+  email                    String               @unique
+  verified                 Boolean              @default(false)
+  password                 String
+  nickname                 String
+  bio                      String               @default("")
+  avatarFile               File?                @relation(fields: [avatarFileId], references: [id], onDelete: SetNull)
+  avatarFileId             String?              @unique
+  createdAt                DateTime             @default(now())
+  updatedAt                DateTime             @updatedAt
+  posts                    Post[]
+  messages                 Message[]
+  serverMemberships        ServerMember[]
+  serverOwnerships         Server[]             @relation(name: "AccountServerOwnerships")
+  conversationMemberships  ConversationMember[]
+  conversationOwnership    Conversation[]       @relation("AccountConversationsOwnerships")
+  channelMemberships       ChannelMember[]
+  sentFriendRequests       Friend[]             @relation("AccountSentFriendRequests")
+  receivedFriendRequests   Friend[]             @relation("AccountReceivedFriendRequests")
+  uploadedFiles            File[]               @relation("AccountUploadedFiles")
+  reactions                Reaction[]
+  accountVerificationToken VerificationToken?
+
+  @@index([nickname])
+}
+
+model VerificationToken {
+  id        String   @id @default(nanoid())
+  token     String   @unique
+  account   Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
 
 model Friend {
@@ -119,13 +199,36 @@ model Friend {
   createdAt DateTime     @default(now())
   updatedAt DateTime     @updatedAt
 
-  sender   User   @relation("FriendSender", fields: [senderId], references: [id], onDelete: Cascade)
+  sender   Account @relation("AccountSentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
   senderId String
 
-  recipient   User   @relation("FriendRecipient", fields: [recipientId], references: [id], onDelete: Cascade)
+  recipient   Account @relation("AccountReceivedFriendRequests", fields: [recipientId], references: [id], onDelete: Cascade)
   recipientId String
 
   @@unique([senderId, recipientId])
+  @@index([senderId, status])
+  @@index([recipientId, status])
+}
+
+model Reaction {
+  id        String   @id @default(nanoid())
+  emoji     String
+  createdAt DateTime @default(now())
+
+  account   Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  accountId String
+
+  message   Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  messageId String?
+
+  post   Post?   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  postId String?
+
+  @@unique([messageId, accountId, emoji])
+  @@unique([postId, accountId, emoji])
+  @@index([messageId])
+  @@index([postId])
+  @@index([accountId])
 }
 
 enum FriendStatus {
@@ -137,4 +240,12 @@ enum FriendStatus {
 enum ConversationType {
   DIRECT
   GROUP
+}
+
+enum ServerRole {
+  OWNER
+  ADMIN
+  MODERATOR
+  MEMBER
+  GUEST
 }
